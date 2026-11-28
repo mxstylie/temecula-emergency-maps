@@ -274,7 +274,7 @@ details.gmore summary{cursor:pointer;padding:12px 0;font-size:17px;font-weight:6
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 75 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 76 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -616,7 +616,7 @@ function famPanel(){if(SHOWG!=='all'){SHOWG='all';saveGroups();}
       '<button id="gstart" class="bigopt"><span class="bi">+</span><span class="rt"><b>Start a group</b><span class="sub">You make it, then invite your family</span></span></button>'+
       '<button id="gjoin" class="bigopt"><span class="bi">↓</span><span class="rt"><b>Join a group</b><span class="sub">Someone sent you an invite</span></span></button>');
     pop.querySelector('#gstart').onclick=newGroupSheet;pop.querySelector('#gjoin').onclick=joinSheet;return;}
-  const rows=GROUPS.map(g=>{const n=membersOf(g).length;return '<button class="gcard grow" data-g="'+g.id+'"><span class="gdot big" style="background:'+g.color+'"></span><span class="rt"><b>'+esc(g.name)+'</b><span class="sub">'+n+' '+(n===1?'person':'people')+' shared a location'+(GROUPS.length>1&&g===FAM?' · you share here':'')+'</span></span><span class="chev">›</span></button>';}).join('');
+  const rows=GROUPS.map(g=>{const n=membersOf(g).length;return '<button class="gcard grow" data-g="'+g.id+'"><span class="gdot big" style="background:'+g.color+'"></span><span class="rt"><b>'+esc(g.name)+'</b><span class="sub">'+(n?n+' '+(n===1?'person':'people')+' shared a location':'Tap to open')+(GROUPS.length>1&&g===FAM?' · you share here':'')+'</span></span><span class="chev">›</span></button>';}).join('');
   const pop=openPop('<h3>Your groups</h3>'+rows+'<button id="gstart" class="row nav"><span class="rt"><b>Start another group</b></span></button><button id="gjoin" class="row nav"><span class="rt"><b>Join a group</b><span class="sub">Someone sent you an invite</span></span></button>');
   pop.querySelectorAll('.grow').forEach(b=>b.onclick=()=>groupPanel(gById(b.dataset.g)));
   pop.querySelector('#gstart').onclick=newGroupSheet;pop.querySelector('#gjoin').onclick=joinSheet;}
@@ -1099,7 +1099,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=75;
+const APPV=76;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
