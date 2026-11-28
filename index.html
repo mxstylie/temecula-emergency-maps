@@ -265,6 +265,8 @@ details.gmore summary{cursor:pointer;padding:12px 0;font-size:17px;font-weight:6
 /* groups off */
 body.nogroups #tabbar{grid-template-columns:repeat(3,1fr)}
 body.nogroups #grpbtn,body.nogroups #gchip,body.nogroups #fambtn{display:none!important}
+
+body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hdr" class="box"><b id="ttl">Offline</b><ul class="how"><li><span class="k">Drag</span> the map to move around</li><li><span class="k">Scroll</span> or <span class="k">+ / −</span> buttons (bottom right) to zoom in and out</li><li><span class="k">Tap a place</span> (🏥🚒🚓🏫…) to see what it is and how far away</li><li><span class="k">◎ Where am I</span> shows you on the map (GPS works with no cell service)</li><li><span class="k">⌂</span> button jumps back to Temecula</li></ul><span class="src">Works with no internet. Map data: OpenStreetMap.</span></div>
@@ -282,7 +284,7 @@ body.nogroups #grpbtn,body.nogroups #gchip,body.nogroups #fambtn{display:none!im
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 80 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 81 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -510,8 +512,7 @@ setInterval(()=>{if(PINS.length)draw();},60000);
 function showIntro(){const pop=document.getElementById('pop');sel=null;if(ly.classList.contains('open'))lb.onclick();
   pop.innerHTML='<h3>Welcome to Offline</h3><p class="lead big">This map works without internet or cell service.</p>'+
    '<div class="step"><span class="si" style="color:var(--blue)">'+ICON.me+'</span><div><b>Locate</b><br>Shows where you are on the map.</div></div>'+
-   '<div class="step"><span class="si" style="color:var(--acc)">'+ICON.share+'</span><div><b>Share</b><br>Sends your location to a phone nearby. Quick Share and AirDrop work with no cell service.</div></div>'+
-   '<div class="step"><span class="si">'+ICON.lay+'</span><div><b>Menu</b><br>Choose what shows on the map, download maps, and change settings.</div></div>'+
+   '<div class="step"><span class="si">'+ICON.lay+'</span><div><b>Menu</b><br>Choose what shows on the map and change settings.</div></div>'+
    '<p class="lead">Tap any icon on the map to see what it is and how far away it is.</p><button id="introok" class="pri">Got it</button>';
   pop.style.display='block';pop.scrollTop=0;document.getElementById('introok').onclick=()=>{try{localStorage.setItem('seenIntro','1')}catch(e){}pop.style.display='none';draw();};}
 document.getElementById('helpbtn').onclick=showIntro;
@@ -859,7 +860,7 @@ function inviteCookie(){try{const m=document.cookie.match(/(?:^|;\s*)invite=([^;
   const v=decodeURIComponent(m[1]),i=v.lastIndexOf('.'),n=v.slice(0,i),code=v.slice(i+1);if(!codeOk(normCode(code)))return;
   const have=GROUPS.find(g=>g.code===normCode(code));if(have)return;setTimeout(()=>askJoin(n,code),500);}catch(e){}}
 // a location link opened in a web browser: show it, and say how to keep it in the app
-{const h0=location.hash;if(/[#&](e|p)=/.test(h0)&&!isApp()&&isIOS()){setTimeout(()=>{const full=APPURL+h0;const bar=document.createElement('div');bar.id='brhint';
+{const h0=location.hash;if(false&&/[#&](e|p)=/.test(h0)&&!isApp()&&isIOS()){setTimeout(()=>{const full=APPURL+h0;const bar=document.createElement('div');bar.id='brhint';
    bar.innerHTML='<b>Opened in your web browser.</b> To keep this location in the app: <button id="brcopy">Copy it</button>, open the app, then Menu → Add a location someone sent you. <button id="brx" aria-label="Close">×</button>';
    document.body.appendChild(bar);bar.querySelector('#brx').onclick=()=>bar.remove();
    bar.querySelector('#brcopy').onclick=async()=>{try{await navigator.clipboard.writeText(full);bar.querySelector('#brcopy').textContent='Copied ✓';}catch(e){}};},900);}}
@@ -1123,7 +1124,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=80;
+const APPV=81;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
@@ -1138,6 +1139,22 @@ const APPV=80;
  document.getElementById('setname').onclick=()=>{let n='';try{n=localStorage.getItem('myname')||''}catch(e){}const v=prompt('Your name (shown to family when you share):',n);if(v===null)return;try{localStorage.setItem('myname',v.trim())}catch(e){}shown();};
  const _mn=myName;myName=function(){const r=_mn();shown();return r;};}
 {const shb=document.getElementById('share');const _lbo=lb.onclick;lb.onclick=()=>{_lbo();};}
+
+// ---------- offline only: nothing that needs internet or cell service to use ----------
+{document.body.classList.add('offonly');
+ for(const id of ['share','addpin','setname'])(document.getElementById(id)||{}).remove?.();
+ try{window.removeEventListener('hashchange',readHash);}catch(e){}
+ readHash=function(){if(location.hash)history.replaceState(null,'',location.pathname);};
+ PINS=[];
+ const row=document.createElement('button');row.id='numbtn';row.className='row nav';
+ row.innerHTML='<span class="rt"><b>My location as numbers</b><span class="sub">To read out loud over a walkie-talkie</span></span>';
+ const sv=document.querySelector('#lay label.svl input#saver');const at=sv?sv.closest('label'):null;if(at)at.after(row);
+ row.onclick=async()=>{if(ly.classList.contains('open'))lb.onclick();gpsMsg('📡 Getting your GPS location…','wait');const m=await waitFix(90000);
+  if(!m){gpsMsg('Could not get a GPS fix yet. Go outside and try again.','bad');return;}
+  const ft=Math.round(m.acc*3.28084),la=m.la.toFixed(5),lo=m.lo.toFixed(5),tm=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const pop=document.getElementById('pop');sel=null;
+  pop.innerHTML='<button class="x" aria-label="Close">×</button><h3>Your location</h3><div class="code big">'+la+'<br>'+lo+'</div><p class="lead">Accurate to about '+ft+' feet, at '+tm+'. Read these numbers to someone over a walkie-talkie.</p><button id="numok" class="pri">Done</button>';
+  pop.style.display='block';const c=()=>{pop.style.display='none';draw();};pop.querySelector('.x').onclick=c;pop.querySelector('#numok').onclick=c;draw();};}
 window.addEventListener('resize',resize);
 const cb=document.getElementById('cbtn');if(cb){const ch=document.getElementById('cheat');cb.onclick=()=>{ch.style.display='block';};document.getElementById('cx').onclick=()=>{ch.style.display='none';};}
 let st='map';useDS(st);z=DS[st].z;setCenter(...DS[st].c);resize();readHash();
