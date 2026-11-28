@@ -260,7 +260,7 @@ body.sheet #nomap,body.popopen #nomap{display:none}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 73 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 74 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -815,10 +815,10 @@ function joinSheet(){const pop=openPop('<h3>Join a group</h3><p class="lead">Cop
 function browserJoin(n,code){const txt='Join my private group "'+n+'" in the Offline Emergency app: '+APPURL+'#join='+encodeURIComponent(n).replace(/\./g,'%2E')+'.'+code;
   const pop=openPop('<h3>Invite to '+esc(n)+'</h3><p class="lead">This opened in your <b>web browser</b>, not the app. To join in the app:</p>'+
    '<ol class="bsteps"><li>Tap <b>Copy invite</b></li><li>Open the <b>Offline Emergency</b> app</li><li>Tap <b>Groups</b> → <b>Join a group</b> → <b>Paste invite</b></li></ol>'+
-   '<button id="bjcopy" class="pri">Copy invite</button><button id="bjhere" class="row nav"><span class="rt"><b>Join here in the browser instead</b><span class="sub">Only if you use this in the browser</span></span></button>'+
+   '<button id="bjcopy" class="pri">Copy invite</button>'+
    '<p class="lead">No app yet? iPhone: in Safari tap Share → Add to Home Screen. Android: tap ⋮ → Install app.</p>');
   pop.querySelector('#bjcopy').onclick=async()=>{const b=pop.querySelector('#bjcopy');try{await navigator.clipboard.writeText(txt);b.textContent='Copied ✓ Now open the app';}catch(e){b.textContent='Could not copy. Copy the text message instead.';}};
-  pop.querySelector('#bjhere').onclick=()=>{if(famJoin(n,code)){chime('join');groupPanel(FAM);}};}
+}
 // a location link opened in a web browser: show it, and say how to keep it in the app
 {const h0=location.hash;if(/[#&](e|p)=/.test(h0)&&!isApp()){setTimeout(()=>{const full=APPURL+h0;const bar=document.createElement('div');bar.id='brhint';
    bar.innerHTML='<b>Opened in your web browser.</b> To keep this location in the app: <button id="brcopy">Copy it</button>, open the app, then Menu → Add a location someone sent you. <button id="brx" aria-label="Close">×</button>';
@@ -1076,7 +1076,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=73;
+const APPV=74;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
