@@ -243,6 +243,20 @@ body.sheet #nomap,body.popopen #nomap{display:none}
 #brhint #brx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#555}
 .bsteps{margin:6px 0 12px;padding-left:24px;font-size:17px;line-height:1.5}.bsteps li{margin:4px 0}
 .jtxt{font-family:inherit!important}
+
+/* simple groups */
+.bigopt{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0;padding:18px 16px;border:2px solid var(--line);border-radius:18px;background:#fff;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.bigopt .bi{flex:none;width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;font-size:28px;line-height:46px;text-align:center;font-weight:700}
+.bigopt b{display:block;font-size:21px}.bigopt .sub{font-size:16px;color:var(--ink2)}
+.bigopt:active{background:#eef6ef}
+.gcard{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0;padding:16px;border:2px solid var(--line);border-radius:16px;background:#fff;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.gcard b{display:block;font-size:20px}.gcard .sub{font-size:15px;color:var(--ink2)}.gcard .chev{margin-left:auto;font-size:28px;color:#9aa3a0}
+.gdot.big{width:22px;height:22px;flex:none}
+.gname{letter-spacing:0!important;font-family:inherit!important}
+.okbig{width:72px;height:72px;margin:6px auto 4px;border-radius:50%;background:var(--acc);color:#fff;font-size:44px;line-height:72px;text-align:center;font-weight:700}
+.ctr{text-align:center}
+details.gmore{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.gmore summary{cursor:pointer;padding:12px 0;font-size:17px;font-weight:600;color:var(--ink2)}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hdr" class="box"><b id="ttl">Offline Emergency</b><ul class="how"><li><span class="k">Drag</span> the map to move around</li><li><span class="k">Scroll</span> or <span class="k">+ / −</span> buttons (bottom right) to zoom in and out</li><li><span class="k">Tap a place</span> (🏥🚒🚓🏫…) to see what it is and how far away</li><li><span class="k">◎ Where am I</span> shows you on the map (GPS works with no cell service)</li><li><span class="k">⌂</span> button jumps back to Temecula</li></ul><span class="src">Works with no internet. Map data: OpenStreetMap.</span></div>
@@ -260,7 +274,7 @@ body.sheet #nomap,body.popopen #nomap{display:none}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 74 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 75 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -596,44 +610,52 @@ const dot=c=>'<span style="display:inline-block;width:14px;height:14px;border-ra
 const membersOf=g=>PINS.filter(p=>p.g===g.id).sort((a,b)=>b.t-a.t);
 
 const inviteText=g=>inviteSheet(g);
-// ----- list of all my groups -----
-function famPanel(){
-  const rows=GROUPS.map(g=>{const n=membersOf(g).length;return '<button class="row nav grow" data-g="'+g.id+'"><span class="gdot" style="background:'+g.color+'"></span><span class="rt"><b>'+esc(g.name)+'</b><span class="sub">'+(g===FAM?'You share to this group':(g.owner?'You made this group':'Member'))+', '+n+' '+(n===1?'person':'people')+'</span></span></button>';}).join('');
-  const show=GROUPS.length>0?'<div class="hd">Show on map</div><div class="seg"><button class="shw'+(SHOWG==='all'?' on':'')+'" data-s="all">All groups</button>'+(FAM?'<button class="shw'+(SHOWG===FAM.id?' on':'')+'" data-s="'+FAM.id+'">Only '+esc(FAM.name)+'</button>':'')+'</div>':'';
-  const pop=openPop('<h3>Groups</h3>'+(GROUPS.length?'':'<p class="lead">Only people in your group can open the locations you share. You can be in more than one group.</p>')+rows+show+
-    '<div class="acts">'+(FAM?'<button id="faminv2" class="pri">Invite people to '+esc(FAM.name)+'</button>':'')+'<button id="famnew" class="'+(FAM?'row nav':'pri')+'">'+(FAM?'<span class="rt"><b>Start a new group</b></span>':'Start a new group')+'</button><button id="famtype" class="row nav"><span class="rt"><b>Join a group</b><span class="sub">Paste an invite or type a group code</span></span></button></div>');
-  const i2=pop.querySelector('#faminv2');if(i2)i2.onclick=()=>inviteText(FAM);
+// ----- groups: kept simple for everyone -----
+function famPanel(){if(SHOWG!=='all'){SHOWG='all';saveGroups();}
+  if(!GROUPS.length){const pop=openPop('<h3>Groups</h3><p class="lead">A group is your family or friends. Only people in your group can see the locations you share.</p>'+
+      '<button id="gstart" class="bigopt"><span class="bi">+</span><span class="rt"><b>Start a group</b><span class="sub">You make it, then invite your family</span></span></button>'+
+      '<button id="gjoin" class="bigopt"><span class="bi">↓</span><span class="rt"><b>Join a group</b><span class="sub">Someone sent you an invite</span></span></button>');
+    pop.querySelector('#gstart').onclick=newGroupSheet;pop.querySelector('#gjoin').onclick=joinSheet;return;}
+  const rows=GROUPS.map(g=>{const n=membersOf(g).length;return '<button class="gcard grow" data-g="'+g.id+'"><span class="gdot big" style="background:'+g.color+'"></span><span class="rt"><b>'+esc(g.name)+'</b><span class="sub">'+n+' '+(n===1?'person':'people')+' shared a location'+(GROUPS.length>1&&g===FAM?' · you share here':'')+'</span></span><span class="chev">›</span></button>';}).join('');
+  const pop=openPop('<h3>Your groups</h3>'+rows+'<button id="gstart" class="row nav"><span class="rt"><b>Start another group</b></span></button><button id="gjoin" class="row nav"><span class="rt"><b>Join a group</b><span class="sub">Someone sent you an invite</span></span></button>');
   pop.querySelectorAll('.grow').forEach(b=>b.onclick=()=>groupPanel(gById(b.dataset.g)));
-  pop.querySelectorAll('.shw').forEach(b=>b.onclick=()=>{SHOWG=b.dataset.s;saveGroups();famPanel();});
-  pop.querySelector('#famnew').onclick=()=>{const n=(prompt('Name your group (for example: Smith Family)','')||'').trim();if(!n)return;const k=crypto.getRandomValues(new Uint8Array(16));const code=b32enc(k)+ck(k);
-    const g={id:code.slice(0,10),name:n.slice(0,30),code,owner:true,color:GCOL[GROUPS.length%GCOL.length]};GROUPS.push(g);FAM=g;saveGroups();chime('start');groupPanel(g);};
-  pop.querySelector('#famtype').onclick=joinSheet;}
-
-// ----- one group: members, share-to, invite, leave/close -----
-function groupPanel(g){if(!g)return famPanel();
-  const mem=membersOf(g).map(p=>{let far='';if(ME){const d=distMi(ME.la,ME.lo,p.lat,p.lon),b=brg(ME.la,ME.lo,p.lat,p.lon);far=d.toFixed(1)+' mi '+cmp(b);}
-    return '<button class="row nav mem" data-i="'+PINS.indexOf(p)+'"><span class="rt"><b>'+esc(p.name)+'</b><span class="sub">'+ago(p.t)+'</span></span><span class="rv">'+far+'</span></button>';}).join('')
-    ||'<p class="lead">No one has shared a location yet. When someone in this group taps Share location, they show up here.</p>';
-  const pop=openPop('<button id="gback" class="back">‹ Groups</button><h3><span class="gdot" style="background:'+g.color+'"></span>'+esc(g.name)+'</h3><p class="lead">'+(g.owner?'You made this group.':'You are a member.')+(g===FAM?' Your shared locations go here.':'')+'</p>'+
-    '<button id="faminv" class="pri">Invite people</button>'+
-    (g===FAM?'':'<button id="gact" class="row nav"><span class="rt"><b>Share to this group</b><span class="sub">Your shared locations will go here</span></span></button>')+
-    '<div class="hd">People</div>'+mem+'<div class="hd">Other ways to invite</div>'+
-    '<div class="row stat"><span class="rt"><b>Group code</b><span class="sub">Or read it out loud. They tap Groups, then Join a group, and type it.</span></span></div><div class="code">'+prettyCode(g.code)+'</div>'+
-    (g.owner!==false?'<button id="famdis" class="row dng">Close this group for everyone</button>':'')+(g.owner!==true?'<button id="famleave" class="row dng">Leave this group</button>':''));
+  pop.querySelector('#gstart').onclick=newGroupSheet;pop.querySelector('#gjoin').onclick=joinSheet;}
+function newGroupSheet(){const pop=openPop('<h3>Start a group</h3><label class="mlab" for="gname">Name your group</label><input id="gname" class="minp gname" maxlength="30" placeholder="Smith Family" autocomplete="off"><p class="lead" id="gmsg"></p><button id="gmake" class="pri">Create group</button>');
+  const inp=pop.querySelector('#gname');setTimeout(()=>inp.focus(),60);
+  const make=()=>{const n=inp.value.trim();if(!n){pop.querySelector('#gmsg').textContent='Type a name first, like "Smith Family".';inp.focus();return;}
+    const k=crypto.getRandomValues(new Uint8Array(16));const code=b32enc(k)+ck(k);
+    const g={id:code.slice(0,10),name:n.slice(0,30),code,owner:true,color:GCOL[GROUPS.length%GCOL.length]};GROUPS.push(g);FAM=g;saveGroups();chime('start');readySheet(g);};
+  pop.querySelector('#gmake').onclick=make;inp.onkeydown=e=>{if(e.key==='Enter')make();};}
+function readySheet(g){const pop=openPop('<div class="okbig">✓</div><h3 class="ctr">'+esc(g.name)+' is ready</h3><p class="lead ctr">Now invite your family. Send the invite to each person.</p><button id="rsend" class="pri">Send invite</button><button id="rdone" class="row nav"><span class="rt"><b>Done for now</b><span class="sub">You can invite people later from Groups</span></span></button>');
+  pop.querySelector('#rsend').onclick=()=>inviteSheet(g);pop.querySelector('#rdone').onclick=()=>{pop.style.display='none';document.body.classList.remove('popopen');draw();};}
+function joinedSheet(g){const pop=openPop('<div class="okbig">✓</div><h3 class="ctr">You joined '+esc(g.name)+'</h3><p class="lead ctr">When someone in this group sends their location, it shows on your map.</p><button id="jdone" class="pri">Done</button>');
+  pop.querySelector('#jdone').onclick=()=>{pop.style.display='none';document.body.classList.remove('popopen');draw();};}
+function groupPanel(g){if(!g)return famPanel();const ms=membersOf(g);
+  const mem=ms.map(p=>{let far='';if(ME){const d=distMi(ME.la,ME.lo,p.lat,p.lon),b=brg(ME.la,ME.lo,p.lat,p.lon);far=d.toFixed(1)+' mi '+cmp(b);}
+    return '<button class="row nav mem" data-i="'+PINS.indexOf(p)+'"><span class="rt"><b>'+esc(p.name)+'</b><span class="sub">'+ago(p.t)+' · tap to see on map</span></span><span class="rv">'+far+'</span></button>';}).join('')
+    ||'<p class="lead">No one has sent a location yet.</p>';
+  const pop=openPop('<button id="gback" class="back">‹ Your groups</button><h3><span class="gdot big" style="background:'+g.color+'"></span>'+esc(g.name)+'</h3>'+
+    '<button id="faminv" class="pri">Invite someone</button>'+
+    '<button id="gsend" class="row nav"><span class="rt"><b>Send my location to this group</b></span></button>'+
+    '<div class="hd">People who shared a location</div>'+mem+
+    '<details class="gmore"><summary>More options</summary>'+
+      '<div class="row stat"><span class="rt"><b>Group code</b><span class="sub">To read out loud. They tap Groups, Join a group, and type it.</span></span></div><div class="code">'+prettyCode(g.code)+'</div>'+
+      (g.owner!==false?'<button id="famdis" class="row dng">Close this group for everyone</button>':'')+(g.owner!==true?'<button id="famleave" class="row dng">Leave this group</button>':'')+
+    '</details>');
   pop.querySelector('#gback').onclick=famPanel;
-  const ga=pop.querySelector('#gact');if(ga)ga.onclick=()=>{FAM=g;saveGroups();groupPanel(g);};
+  pop.querySelector('#gsend').onclick=()=>{FAM=g;saveGroups();sendLocShare();};
   pop.querySelectorAll('.mem').forEach(b=>b.onclick=()=>{const p=PINS[+b.dataset.i];if(!p)return;if(z<14)z=14;setCenter(p.lat,p.lon);follow=false;showPin(p);});
-  pop.querySelector('#faminv').onclick=()=>inviteText(g);
-  const lv=pop.querySelector('#famleave');if(lv)lv.onclick=()=>{if(confirm('Leave "'+g.name+'"?\nYou will stop seeing its private locations.')){GROUPS=GROUPS.filter(x=>x!==g);PINS=PINS.filter(p=>p.g!==g.id);savePins();saveGroups();chime('leave');famPanel();}};
+  pop.querySelector('#faminv').onclick=()=>inviteSheet(g);
+  const lv=pop.querySelector('#famleave');if(lv)lv.onclick=()=>{if(confirm('Leave "'+g.name+'"?\nYou will stop seeing its locations.')){GROUPS=GROUPS.filter(x=>x!==g);if(FAM===g)FAM=GROUPS[0]||null;PINS=PINS.filter(p=>p.g!==g.id);savePins();saveGroups();chime('leave');famPanel();}};
   const ds=pop.querySelector('#famdis');if(ds)ds.onclick=async()=>{if(!confirm('Close "'+g.name+'" for everyone?\nNext, send a message to your group so it is removed from their phones too.'))return;
-    GROUPS=GROUPS.filter(x=>x!==g);PINS=PINS.filter(p=>p.g!==g.id);savePins();saveGroups();chime('close');famPanel();
+    GROUPS=GROUPS.filter(x=>x!==g);if(FAM===g)FAM=GROUPS[0]||null;PINS=PINS.filter(p=>p.g!==g.id);savePins();saveGroups();chime('close');
     closeSheet(g);};}
 document.getElementById('fambtn').onclick=famPanel;document.getElementById('grpbtn').onclick=famPanel;setTimeout(famLabel,0);
 
 function readJoin(){const m=location.hash.match(/join=([^.]+)\.([0-9A-Za-z]{28})/);if(!m)return false;history.replaceState(null,'',location.pathname);const n=decodeURIComponent(m[1]);
   const have=GROUPS.find(g=>g.code===normCode(m[2]));if(have){groupPanel(have);return true;}
   if(!isApp()){browserJoin(n,m[2]);return true;}
-  if(confirm('Join the private group "'+n+'"?')){if(famJoin(n,m[2]))groupPanel(FAM);}return true;}
+  if(confirm('Join the private group "'+n+'"?')){if(famJoin(n,m[2])){chime('join');joinedSheet(FAM);}}return true;}
 window.addEventListener('hashchange',readJoin);setTimeout(readJoin,300);
 
 // ---------- share by sound ----------
@@ -681,8 +703,9 @@ async function shareText(txt,pop,copyId){if(navigator.share){try{await navigator
   try{await navigator.clipboard.writeText(txt);const s=pop&&pop.querySelector('#'+copyId+' .sub');if(s)s.textContent='Copied. Paste it into any app.';}catch(e){}}
 const SHBTN=(id,label)=>'<button id="'+id+'" class="pri">'+label+'</button><button id="'+id+'c" class="row nav"><span class="rt"><b>Copy instead</b><span class="sub">Paste it into any app</span></span></button>';
 function inviteSheet(g){const txt='Join my private group "'+g.name+'" in the Offline Emergency app. Copy this whole message, open the app, then tap Groups → Join a group → Paste invite. '+APPURL+'#join='+encodeURIComponent(g.name).replace(/\./g,'%2E')+'.'+g.code;
-  const pop=openPop('<h3>Invite people to '+esc(g.name)+'</h3><p class="lead">Send the invite with <b>Quick Share</b> (Android) or <b>AirDrop</b> (iPhone) to a phone next to you. Those work with no cell service.</p>'+SHBTN('ivgo','Send invite')+
-    '<div class="row stat"><span class="rt"><b>Or read this code out loud</b><span class="sub">They tap Groups, then Join a group, and type it.</span></span></div><div class="code">'+prettyCode(g.code)+'</div><p class="lead">Only invite people you trust. Anyone with this invite can join.</p>');
+  const pop=openPop('<h3>Invite to '+esc(g.name)+'</h3><p class="lead">Tap <b>Send invite</b> and pick how to send it: text message, Quick Share or AirDrop.</p>'+
+    '<p class="lead">The other person copies your message, opens the app, and taps <b>Groups → Join a group → Paste invite</b>.</p>'+SHBTN('ivgo','Send invite')+
+    '<details class="gmore"><summary>No phone signal? Read the code instead</summary><div class="code">'+prettyCode(g.code)+'</div><p class="lead">They tap Groups → Join a group and type it.</p></details>');
   pop.querySelector('#ivgo').onclick=()=>shareText(txt,pop,'ivgoc');pop.querySelector('#ivgoc').onclick=async()=>{try{await navigator.clipboard.writeText(txt);pop.querySelector('#ivgoc .sub').textContent='Copied. Paste it into any app.';}catch(e){}};}
 async function closeSheet(g){let tok='';try{tok=await encFor(g,{close:1,t:Date.now()});}catch(e){}const txt='The "'+g.name+'" group is closed. Open this in the Offline Emergency app to remove it: '+APPURL+'#e='+tok;
   const pop=openPop('<h3>Tell your group</h3><p class="lead">Send this with <b>Quick Share</b> or <b>AirDrop</b> to the people in <b>'+esc(g.name)+'</b>. When they open it, the group is removed from their phone.</p>'+SHBTN('clgo','Send message'));
@@ -802,10 +825,10 @@ document.body.classList.remove('noui');new MutationObserver(()=>{if(document.bod
 // ---------- invites and locations work in the app, even when a link opens in a web browser ----------
 function isApp(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;}catch(e){return false;}}
 function joinFromText(c){c=(c||'').trim();if(!c)return false;const m=c.match(/join=([^.\s]+)\.([0-9A-Za-z]{28})/);
-  if(m){const have=GROUPS.find(g=>g.code===normCode(m[2]));if(have){groupPanel(have);return true;}if(famJoin(decodeURIComponent(m[1]),m[2])){chime('join');groupPanel(FAM);return true;}return false;}
+  if(m){const have=GROUPS.find(g=>g.code===normCode(m[2]));if(have){groupPanel(have);return true;}if(famJoin(decodeURIComponent(m[1]),m[2])){chime('join');joinedSheet(FAM);return true;}return false;}
   const code=c.replace(/^.*?([0-9A-Za-z]{4}(?:[\s-]?[0-9A-Za-z]{4}){6}).*$/s,'$1');const q=c.match(/"([^"]{1,30})"/);
   if(!codeOk(normCode(code))){alert('That does not look like an invite or a group code. Check it and try again.');return false;}
-  const n=q?q[1]:((prompt('What is this group called?','Family')||'Family').trim());if(famJoin(n,code)){chime('join');groupPanel(FAM);return true;}return false;}
+  const n=q?q[1]:'Family';if(famJoin(n,code)){chime('join');joinedSheet(FAM);return true;}return false;}
 function joinSheet(){const pop=openPop('<h3>Join a group</h3><p class="lead">Copy the invite message someone sent you, then tap <b>Paste invite</b>. Or type the group code.</p>'+
    '<button id="jpaste" class="pri">Paste invite</button><textarea id="jtxt" class="minp jtxt" rows="3" placeholder="Invite message or group code"></textarea><button id="jgo" class="row nav"><span class="rt"><b>Join</b><span class="sub" id="jmsg">After pasting or typing</span></span></button>');
   const ta=pop.querySelector('#jtxt');
@@ -1076,7 +1099,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=74;
+const APPV=75;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
