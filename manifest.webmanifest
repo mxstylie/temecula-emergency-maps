@@ -1,6 +1,6 @@
 {
- "name": "Offline Emergency",
- "short_name": "Emergency",
+ "name": "Offline",
+ "short_name": "Offline",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
