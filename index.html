@@ -257,6 +257,10 @@ body.sheet #nomap,body.popopen #nomap{display:none}
 .ctr{text-align:center}
 details.gmore{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 details.gmore summary{cursor:pointer;padding:12px 0;font-size:17px;font-weight:600;color:var(--ink2)}
+.ios1{margin:10px 0;padding:14px;border:2px solid var(--line);border-radius:16px}.ios1>b{font-size:19px}.ios1 p{margin:6px 0 0;font-size:16px;line-height:1.4}
+.pria{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.small{font-size:15px!important;color:var(--ink2)}.lnk{border:0;background:none;padding:0;color:var(--acc);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.pria{height:auto!important;min-height:0!important;line-height:1.3!important;padding:16px!important;box-sizing:border-box}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hdr" class="box"><b id="ttl">Offline</b><ul class="how"><li><span class="k">Drag</span> the map to move around</li><li><span class="k">Scroll</span> or <span class="k">+ / −</span> buttons (bottom right) to zoom in and out</li><li><span class="k">Tap a place</span> (🏥🚒🚓🏫…) to see what it is and how far away</li><li><span class="k">◎ Where am I</span> shows you on the map (GPS works with no cell service)</li><li><span class="k">⌂</span> button jumps back to Temecula</li></ul><span class="src">Works with no internet. Map data: OpenStreetMap.</span></div>
@@ -274,7 +278,7 @@ details.gmore summary{cursor:pointer;padding:12px 0;font-size:17px;font-weight:6
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 78 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 79 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -839,16 +843,25 @@ function joinSheet(){const pop=openPop('<h3>Join a group</h3><p class="lead">Cop
   pop.querySelector('#jpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=t;joinFromText(t);return;}}catch(e){}
     pop.querySelector('#jmsg').textContent='Press and hold in the box, tap Paste, then tap Join.';ta.focus();};
   pop.querySelector('#jgo').onclick=()=>joinFromText(ta.value);}
-function browserJoin(n,code){const txt='Join my private group "'+n+'" in the Offline app: '+APPURL+'#join='+encodeURIComponent(n).replace(/\./g,'%2E')+'.'+code;
-  const pop=openPop('<h3>Join '+esc(n)+'</h3><p class="lead">On iPhone, a link can\'t open the app. Two quick steps:</p>'+
-   '<button id="bjcopy" class="pri">1. Copy invite</button><p class="lead"><b>2.</b> Open the <b>Offline</b> app and tap <b>Groups → Join a group → Paste invite</b>.</p>'+
-   '<p class="lead">No app yet? Tap the Share button below, then <b>Add to Home Screen</b>.</p>');
-  pop.querySelector('#bjcopy').onclick=async()=>{const b=pop.querySelector('#bjcopy');try{await navigator.clipboard.writeText(txt);b.textContent='Copied ✓ Now open the app';}catch(e){b.textContent='Could not copy. Copy the text message instead.';}};}
+function browserJoin(n,code){const link=APPURL+'#join='+encodeURIComponent(n).replace(/\./g,'%2E')+'.'+code;const txt='Join my private group "'+n+'" in the Offline app: '+link;
+  // Safari copies cookies into a home-screen app when it is added, so a new iPhone user joins automatically
+  try{document.cookie='invite='+encodeURIComponent(n+'.'+code)+';max-age=1209600;path=/;SameSite=Lax';}catch(e){}
+  const pop=openPop('<h3>Join '+esc(n)+'</h3>'+
+   '<div class="ios1"><b>New to the app?</b><p>Tap Safari\'s <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>. When the app opens, you are already in '+esc(n)+'.</p></div>'+
+   '<div class="ios1"><b>Already have the app?</b><a id="bjopen" class="pri pria" href="'+esc(link.replace(/^https:\/\//,'webapp://'))+'">Open in the app</a>'+
+   '<p class="small">If that does not open it: <button id="bjcopy" class="lnk">copy the invite</button>, open the app, then Groups → Join a group → Paste invite.</p></div>');
+  pop.querySelector('#bjcopy').onclick=async()=>{const b=pop.querySelector('#bjcopy');try{await navigator.clipboard.writeText(txt);b.textContent='copied ✓';}catch(e){b.textContent='copy the text message';}};}
+// iPhone: an invite saved by Safari arrives with the newly added app
+function inviteCookie(){try{const m=document.cookie.match(/(?:^|;\s*)invite=([^;]+)/);if(!m)return;document.cookie='invite=;max-age=0;path=/';if(!isApp())return;
+  const v=decodeURIComponent(m[1]),i=v.lastIndexOf('.'),n=v.slice(0,i),code=v.slice(i+1);if(!codeOk(normCode(code)))return;
+  const have=GROUPS.find(g=>g.code===normCode(code));if(have)return;setTimeout(()=>askJoin(n,code),500);}catch(e){}}
 // a location link opened in a web browser: show it, and say how to keep it in the app
 {const h0=location.hash;if(/[#&](e|p)=/.test(h0)&&!isApp()&&isIOS()){setTimeout(()=>{const full=APPURL+h0;const bar=document.createElement('div');bar.id='brhint';
    bar.innerHTML='<b>Opened in your web browser.</b> To keep this location in the app: <button id="brcopy">Copy it</button>, open the app, then Menu → Add a location someone sent you. <button id="brx" aria-label="Close">×</button>';
    document.body.appendChild(bar);bar.querySelector('#brx').onclick=()=>bar.remove();
    bar.querySelector('#brcopy').onclick=async()=>{try{await navigator.clipboard.writeText(full);bar.querySelector('#brcopy').textContent='Copied ✓';}catch(e){}};},900);}}
+
+if(isApp())inviteCookie();
 
 // ---------- download more maps (zip + radius), kept on this phone; delete them ----------
 const MDB={db:null,
@@ -1101,7 +1114,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=78;
+const APPV=79;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
