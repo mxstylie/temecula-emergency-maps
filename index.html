@@ -267,6 +267,16 @@ body.nogroups #tabbar{grid-template-columns:repeat(3,1fr)}
 body.nogroups #grpbtn,body.nogroups #gchip,body.nogroups #fambtn{display:none!important}
 
 body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
+
+#lay details.more{border:0!important;background:#2f6b3f!important;box-shadow:0 3px 10px rgba(47,107,63,.35)}
+#lay details.more summary{background:#2f6b3f!important;color:#fff!important;padding:18px 16px!important;justify-content:flex-start!important;text-align:left}
+#lay details.more summary::before{background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6b3f' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5-10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3C/svg%3E")!important;width:40px!important;height:40px!important}
+#lay details.more summary::after{color:#fff!important;margin-left:auto!important;font-size:22px!important}
+#lay details.more .mit{display:flex;flex-direction:column;gap:2px}
+#lay details.more .mit b{font-size:22px;font-weight:700}
+#lay details.more .mis{font-size:15px;font-weight:400;opacity:.92}
+#lay details.more[open]{background:#eef6ef!important}
+#lay details.more[open] label{background:#eef6ef}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hdr" class="box"><b id="ttl">Offline</b><ul class="how"><li><span class="k">Drag</span> the map to move around</li><li><span class="k">Scroll</span> or <span class="k">+ / −</span> buttons (bottom right) to zoom in and out</li><li><span class="k">Tap a place</span> (🏥🚒🚓🏫…) to see what it is and how far away</li><li><span class="k">◎ Where am I</span> shows you on the map (GPS works with no cell service)</li><li><span class="k">⌂</span> button jumps back to Temecula</li></ul><span class="src">Works with no internet. Map data: OpenStreetMap.</span></div>
@@ -284,7 +294,7 @@ body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 82 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 83 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -512,7 +522,7 @@ setInterval(()=>{if(PINS.length)draw();},60000);
 function showIntro(){const pop=document.getElementById('pop');sel=null;if(ly.classList.contains('open'))lb.onclick();
   pop.innerHTML='<h3>Welcome to Offline</h3><p class="lead big">This map works without internet or cell service.</p>'+
    '<div class="step"><span class="si" style="color:var(--blue)">'+ICON.me+'</span><div><b>Locate</b><br>Shows where you are on the map.</div></div>'+
-   '<div class="step"><span class="si">'+ICON.lay+'</span><div><b>Menu</b><br>Choose what shows on the map and change settings.</div></div>'+
+   '<div class="step"><span class="si">'+ICON.lay+'</span><div><b>Menu</b><br>Tap <b>Map items</b> to choose what shows on the map: hospitals, gas, stores and more.</div></div>'+
    '<p class="lead">Tap any icon on the map to see what it is and how far away it is.</p><button id="introok" class="pri">Got it</button>';
   pop.style.display='block';pop.scrollTop=0;document.getElementById('introok').onclick=()=>{try{localStorage.setItem('seenIntro','1')}catch(e){}pop.style.display='none';draw();};}
 document.getElementById('helpbtn').onclick=showIntro;
@@ -819,7 +829,7 @@ document.body.classList.remove('noui');new MutationObserver(()=>{if(document.bod
 
 
 // ---------- all map items in one "Map items" section ----------
-{const d=document.querySelector('#lay details.more');if(d){const s=d.querySelector('summary');s.textContent='Map items';
+{const d=document.querySelector('#lay details.more');if(d){const s=d.querySelector('summary');s.innerHTML='<span class="mit"><b>Map items</b><span class="mis">Hospitals, gas, stores and more. Tap to choose.</span></span>';
   const h=[...document.querySelectorAll('#lay .dh')].find(x=>/Show on the map/i.test(x.textContent));
   const move=[];let n=h?h.nextElementSibling:null;while(n&&n!==d){if(n.tagName==='LABEL')move.push(n);n=n.nextElementSibling;}
   for(let i=move.length-1;i>=0;i--)s.after(move[i]);if(h)h.remove();}}
@@ -1124,7 +1134,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=82;
+const APPV=83;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
