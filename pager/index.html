@@ -54,7 +54,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.21</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.22</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Enter</b> sends, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -474,6 +474,13 @@ class Pager {
     return h + this.status();
   }
   sortedMembers() { return [...this.members].sort((a, b) => b.lastSeenMs - a.lastSeenMs); }
+  memberInfo(m) {
+    const sig = !m.rssi ? '' : m.rssi > -90 ? 'signal good' : m.rssi > -110 ? 'signal ok' : 'signal weak';
+    const bat = m.batt === 255 ? 'Battery ?' : `Battery ${m.batt}%${m.batt <= 20 ? ' LOW' : ''}`;
+    const dist = fmtDistance(this.myPosition(), m.pos);
+    const loc = !m.pos ? 'No location yet' : `${dist || 'Location'} · ${m.posAtMs ? fmtAgo(m.posAtMs) : fmtAgo(m.lastSeenMs)}`;
+    return [bat, `Heard ${fmtAgo(m.lastSeenMs)}${sig ? ' · ' + sig : ''}`, loc];
+  }
   famActions(m) { const a = []; if (m.followingThem || m.followPending) a.push('Stop following'); else a.push('Ask to follow'); if (m.theyFollowMe) a.push('Stop sharing with them'); a.push('Go to chat'); return a; }
   drawFamily() {
     let h = this.header("Family");
@@ -497,10 +504,13 @@ class Pager {
     h += this.txt("knob = options", 10, C.DIM, 400, 208, 0);
     if (this.famMenuOpen) {
       const m = list[this.familySel]; const acts = this.famActions(m);
-      const ph = 40 + acts.length * 24;
-      h += this.box(120, 40, 240, ph, '#0b0e11', 10) + `<div class="abs" style="left:120px;top:40px;width:240px;height:${ph}px;border:1px solid #3a4652;border-radius:10px"></div>`;
-      h += this.txt(m.name, 14, C.ACCENT, 134, 46, 0, 'font-weight:600');
-      acts.forEach((t, i) => { const yy = 66 + i * 24; if (i === this.famMenuSel) h += this.box(124, yy, 232, 22, C.SELECT, 5); h += `<div class="abs famact" data-i="${i}" style="left:124px;top:${yy}px;width:232px;height:22px;cursor:pointer"></div>`; h += this.txt(t, 14, C.TEXT, 134, yy + 3, 0); });
+      const info = this.memberInfo(m);
+      const ph = 44 + info.length * 16 + acts.length * 24;
+      h += this.box(110, 28, 260, ph, '#0b0e11', 10) + `<div class="abs" style="left:110px;top:28px;width:260px;height:${ph}px;border:1px solid #3a4652;border-radius:10px"></div>`;
+      h += this.txt(m.name, 14, C.ACCENT, 124, 34, 0, 'font-weight:600');
+      info.forEach((t, i) => h += this.txt(t, 12, C.DIM, 124, 54 + i * 16, 0));
+      const ay = 56 + info.length * 16;
+      acts.forEach((t, i) => { const yy = ay + i * 24; if (i === this.famMenuSel) h += this.box(114, yy, 252, 22, C.SELECT, 5); h += `<div class="abs famact" data-i="${i}" style="left:114px;top:${yy}px;width:252px;height:22px;cursor:pointer"></div>`; h += this.txt(t, 14, C.TEXT, 124, yy + 3, 0); });
     }
     return h + this.status();
   }
@@ -649,7 +659,7 @@ class Pager {
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
     h += this.txt(editing ? "knob = next / save" : "knob = change", 11, C.DIM, 24, 198, 0);
-    h += this.txt("FamilyChat v0.21", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.22", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
