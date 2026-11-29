@@ -54,8 +54,8 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.22</span></h1>
-  <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Enter</b> sends, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.23</span></h1>
+  <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
   <div id="pagers" style="display:flex;flex-direction:column;gap:30px;"></div>
@@ -398,13 +398,13 @@ class Pager {
   header(title) {
     // Tabs instead of a plain title: the current page is highlighted, the others are dim
     let h = this.box(0, 0, W, 28, C.HEADER, 0);
-    const tabs = ["Chat", "Family", "Map", "Me", "Setup"];
+    const tabs = ["Chat", "Family", "Map", "\u26A0", "Setup"];
     let x = 8;
     tabs.forEach((t, i) => {
       const cur = i === this.page;
       const { w } = measure(t, 16, 200);
       if (cur) h += this.box(x - 6, 3, w + 12, 22, C.ACCENT, 6);
-      h += `<div class="abs tab" data-page="${i}" style="left:${x}px;top:5px;font-size:16px;color:${cur ? '#000' : C.DIM};${cur ? 'font-weight:600;' : ''}cursor:pointer;padding:0 6px;margin-left:-6px">${t}</div>`;
+      const col = cur ? '#000' : (i === PAGE_ME ? '#ff8a65' : C.DIM); h += `<div class="abs tab" data-page="${i}" style="left:${x}px;top:5px;font-size:16px;color:${col};${cur ? 'font-weight:600;' : ''}cursor:pointer;padding:0 6px;margin-left:-6px">${t}</div>`;
       x += w + 22;
     });
     const p = this.myPosition();
@@ -433,7 +433,7 @@ class Pager {
     if (this.followAsk) {
       h += this.box(40, 60, 400, 100, '#1d2733', 12) + `<div class="abs" style="left:40px;top:60px;width:400px;height:100px;border:2px solid ${C.ACCENT};border-radius:12px"></div>`;
       h += this.txt(`${this.followAsk.name} wants to follow your location`, 18, C.TEXT, 56, 76, 370, 'font-weight:500');
-      h += this.txt("knob = Allow      Backspace = No", 16, C.ACCENT, 56, 128, 0);
+      h += this.txt("Allow = knob      No = backspace", 16, C.ACCENT, 56, 128, 0);
     }
     inner.innerHTML = h;
     this.el.querySelector('.screen').style.filter = this.screenOff ? 'brightness(0.08)' : `brightness(${this.dimmed ? 0.6 : 0.7 + this.brightness/16*0.3})`;
@@ -501,7 +501,6 @@ class Pager {
       h += this.txt(`${pos}${bat}  ·  ${fmtAgo(m.lastSeenMs)}${live}`, 12, live ? '#66bb6a' : C.DIM, 14, y + 28, 0);
       y += rowH;
     }
-    h += this.txt("knob = options", 10, C.DIM, 400, 208, 0);
     if (this.famMenuOpen) {
       const m = list[this.familySel]; const acts = this.famActions(m);
       const info = this.memberInfo(m);
@@ -576,7 +575,6 @@ class Pager {
     if (this.layers[3]) h += this.ring(cx, cy, R, 'rgba(255,255,255,.18)') + this.ring(cx, cy, R / 2, 'rgba(255,255,255,.12)');
     h += this.txt("N", 14, C.ACCENT, cx - 5, cy - R - 17, 0, 'font-weight:600');
     h += this.txt(`${outer} mi`, 11, C.DIM, cx + 4, cy + R - 13, 0, 'text-shadow:0 0 3px #000') + this.txt(`${outer / 2} mi`, 11, C.DIM, cx + 4, cy + R / 2 - 13, 0, 'text-shadow:0 0 3px #000');
-    h += this.txt('knob = zoom · press = layers', 10, C.DIM, 8, bot - 14, 0);
     h += `<div class="abs" style="left:${cx - 7}px;top:${cy - 7}px;width:14px;height:14px;border-radius:50%;background:${C.ACCENT};border:2px solid #000"></div>` + this.txt("You", 12, C.ACCENT, cx + 10, cy - 7, 0, 'font-weight:600');
     for (const p of pts) {
       if (!this.layers[0]) break;
@@ -607,7 +605,7 @@ class Pager {
     return h + this.status();
   }
   drawMe() {
-    let h = this.header("Me");
+    let h = this.header("\u26A0");
     const p = this.myPosition();
     h += this.txt(p ? `${this.myName}  ·  GPS good` : `${this.myName}  ·  waiting for GPS`, 14, C.DIM, 10, 32, 460);
     let y = 60;
@@ -658,8 +656,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt(editing ? "knob = next / save" : "knob = change", 11, C.DIM, 24, 198, 0);
-    h += this.txt("FamilyChat v0.22", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.23", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -739,7 +736,7 @@ function buildPager(p, idx) {
         <button class="kup" title="Turn knob up">&#9650;</button>
         <div class="wheel" title="Mouse-wheel here to turn the knob"><span style="color:#6c7784;font-size:10px">&#8942;</span><span style="color:#6c7784;font-size:10px">&#8942;</span><span style="color:#6c7784;font-size:10px">&#8942;</span></div>
         <button class="kdown" title="Turn knob down">&#9660;</button>
-        <button class="press" title="Press knob = next page">press</button>
+        <button class="press" title="Press knob = send / choose">press</button>
       </div>
     </div>
     <div class="help" style="margin-top:8px;color:#ffb300;font-size:12px">Knob <b>press</b> = send / choose &nbsp;·&nbsp; ▲▼ = move &nbsp;·&nbsp; ⏎ Enter = next tab</div>
