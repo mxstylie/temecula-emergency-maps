@@ -54,7 +54,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.25</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.26</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -97,7 +97,7 @@ const BEACON_INTERVAL_MS = 5 * 60 * 1000;
 const MAX_HOPS = 3;
 const DIM_AFTER_MS = 45000;
 const C = { BG:'#101418', HEADER:'#1d2733', TEXT:'#F2F2F2', DIM:'#9AA5B1', MINE:'#2E7D32', THEIRS:'#263645', SOS:'#C62828', ACCENT:'#FFB300', SELECT:'#37474F', INPUT:'#0B0E11', DOT:'#3A4652' };
-const ME_ITEMS = ["Quick message", "Send SOS", "Silence all", "Settings"];
+const ME_ITEMS = ["Quick message", "Send SOS", "Hide me", "Settings"];
 const SET_ITEMS = ["Screen brightness", "Text size", "Sound", "Screen off after", "Change my name / password"];
 const OFF_CHOICES = [1, 2, 5, 10, 0];   // minutes, 0 = never
 const QUICK = ["I'm OK", "Need help", "Heading home", "Where are you?", "Call me when you can", "Stay where you are, coming to you", "Power is out here", "Meet at the usual place"];
@@ -197,7 +197,7 @@ class Pager {
   addMsg(m) { this.msgs.push(m); if (this.msgs.length > 40) this.msgs.shift(); this.chatScroll = 0; this.dirty = true; return m; }
   // ---- radio ----
   queue(payload, msg) { world.transmit(this, payload, msg); }
-  fillCommon(type) { return { type, sender:this.id, msgId:this.nextMsgId++, hop:MAX_HOPS, batt:this.world.batt, name:this.myName, pos:this.myPosition(), text:"" }; }
+  fillCommon(type) { return { type, sender:this.id, msgId:this.nextMsgId++, hop:MAX_HOPS, batt:this.world.batt, name:this.myName, pos:(this.hidden && type !== MT_SOS) ? null : this.myPosition(), text:"" }; }
   sendText(text, sos) {
     const p = this.fillCommon(sos ? MT_SOS : MT_TEXT); p.text = text;
     const m = this.addMsg({ type:p.type, sender:this.id, name:this.myName, text, atMs:nowMs(), pos:p.pos, mine:true, sent:false, msgId:p.msgId, deliveredTo:[] });
@@ -234,24 +234,25 @@ class Pager {
   }
   playVoice(m) { if (!m.voice) return; const a = new Audio(m.voice.url); a.play().catch(() => {}); this.playing = m; a.onended = () => { this.playing = null; this.dirty = true; }; this.dirty = true; }
   sysLine(text) { this.addMsg({ type:MT_TEXT, sender:0, name:'', text, atMs:nowMs(), pos:null, mine:false, sent:true, system:true }); }
-  sendHello(isNew) { const h = this.fillCommon(MT_HELLO); h.text = isNew ? 'new' : ''; this.queue(h, null); }
+  sendHello(isNew) { if (this.hidden) return; const h = this.fillCommon(MT_HELLO); h.text = isNew ? 'new' : ''; this.queue(h, null); }
   sendAck(p) {
+    if (this.hidden) return;
     const a = this.fillCommon(MT_ACK); a.msgId = p.msgId; a.text = p.sender.toString(16); a.pos = null;
-    setTimeout(() => this.queue(a, null), 200 + Math.random() * 600);   // small random wait so several pagers don't answer at once
+    setTimeout(() => { if (!this.hidden) this.queue(a, null); }, 200 + Math.random() * 600);   // small random wait so several pagers don't answer at once
   }
   onReceive(p, rssi) {
     if (p.sender === this.id) return;
     const key = p.sender + ':' + p.msgId;
     if (this.seen.includes(key)) return;                 // already heard this one (maybe via a relay)
     this.seen.push(key); if (this.seen.length > 32) this.seen.shift();
-    if (p.hop > 0) {                                       // pass it on for family out of the sender's reach
+    if (p.hop > 0 && !this.hidden) {                       // pass it on for family out of the sender's reach
       const r = JSON.parse(JSON.stringify(p)); r.hop = p.hop - 1;
-      setTimeout(() => { this.relayCount++; world.transmit(this, r, null, true); }, 300 + Math.random() * 900);
+      setTimeout(() => { if (this.hidden) return; this.relayCount++; world.transmit(this, r, null, true); }, 300 + Math.random() * 900);
     }
     if (p.type === MT_HELLO) {
       const isNewMember = !this.members.some(m => m.id === p.sender);
       const hm = this.findMember(p.sender); hm.name = p.name; hm.lastSeenMs = nowMs(); hm.rssi = rssi; hm.batt = p.batt; if (p.pos) { hm.pos = p.pos; hm.posAtMs = nowMs(); }
-      if (p.text === 'new') { setTimeout(() => this.sendHello(false), 500 + Math.random() * 1500); if (isNewMember) this.setStatus(`${p.name} joined the family`, 4000); }
+      if (p.text === 'new' && !this.hidden) { setTimeout(() => this.sendHello(false), 500 + Math.random() * 1500); if (isNewMember) this.setStatus(`${p.name} joined the family`, 4000); }
       this.dirty = true; return;
     }
     if (p.type === MT_FOLLOW_REQ || p.type === MT_FOLLOW_OK || p.type === MT_FOLLOW_STOP) {
@@ -277,9 +278,9 @@ class Pager {
       this.sendAck(p);
       const vm = this.addMsg({ type:MT_VOICE, sender:p.sender, name:p.name, text:p.text, voice:p.voice, atMs:nowMs(), pos:p.pos, mine:false, sent:true });
       this.vibrate(1); this.sound('msg'); this.touchInput();
-      if (this.page !== PAGE_CHAT && !this.setupRequired && !this.quiet) { this.page = PAGE_CHAT; this.closeMenus(); }
+      if (this.page !== PAGE_CHAT && !this.setupRequired) { this.page = PAGE_CHAT; this.closeMenus(); }
       this.chatScroll = 0;
-      if (!this.quiet) setTimeout(() => this.playVoice(vm), 700);
+      setTimeout(() => this.playVoice(vm), 700);
       return;
     }
     if (p.type === MT_TEXT || p.type === MT_SOS) {
@@ -287,7 +288,7 @@ class Pager {
       this.addMsg({ type:p.type, sender:p.sender, name:p.name, text:p.text, atMs:nowMs(), pos:p.pos, mine:false, sent:true });
       this.vibrate(p.type === MT_SOS ? 3 : 1, p.type === MT_SOS); this.sound(p.type === MT_SOS ? 'sos' : 'msg');
       this.touchInput();
-      if (this.page !== PAGE_CHAT && !this.setupRequired && (!this.quiet || p.type === MT_SOS)) { this.page = PAGE_CHAT; this.closeMenus(); }
+      if (this.page !== PAGE_CHAT && !this.setupRequired) { this.page = PAGE_CHAT; this.closeMenus(); }
       this.chatScroll = 0;
     } else if (p.type === MT_POS && p.text === "shared") {
       this.sendAck(p);
@@ -298,8 +299,8 @@ class Pager {
     }
     this.dirty = true;
   }
-  sound(kind) { if (!this.soundOn) return; if (this.quiet && kind !== 'sos') return; beepSeq(kind === 'sos' ? SND_SOS : kind === 'pos' ? SND_POS : SND_MSG, kind === 'sos' ? 0.3 : 0.15); }
-  vibrate(n, force) { if (this.quiet && !force) return; const el = this.el; if (!el) return; el.style.transform = 'translateX(2px)'; setTimeout(()=> el.style.transform='', 80); if (n > 1) setTimeout(()=>this.vibrate(n-1), 160); }
+  sound(kind) { if (!this.soundOn) return; beepSeq(kind === 'sos' ? SND_SOS : kind === 'pos' ? SND_POS : SND_MSG, kind === 'sos' ? 0.3 : 0.15); }
+  vibrate(n, force) { const el = this.el; if (!el) return; el.style.transform = 'translateX(2px)'; setTimeout(()=> el.style.transform='', 80); if (n > 1) setTimeout(()=>this.vibrate(n-1), 160); }
   // ---- settings ----
   saveSettings() {
     this.myName = this.setupName; this.familyCode = this.setupCode;
@@ -375,7 +376,7 @@ class Pager {
       switch (this.meSel) {
         case 0: this.quickOpen = true; this.quickSel = 0; break;
         case 1: this.sendText("", true); this.setStatus("SOS sent to family"); this.vibrate(1); break;
-        case 2: this.quiet = !this.quiet; this.setStatus(this.quiet ? "Silenced - only SOS will alert" : "Alerts back on"); break;
+        case 2: this.hidden = !this.hidden; this.setStatus(this.hidden ? "Hidden - nothing goes out until you send" : "Visible again"); if (!this.hidden) { this.lastBeaconMs = 0; this.sendHello(false); } break;
         case 3: this.setOpen = true; this.setSel = 0; break;
       }
       return;
@@ -416,8 +417,8 @@ class Pager {
   }
   // ---- loop ----
   tick() {
-    if (!this.setupRequired && this.members.some(m => m.theyFollowMe) && nowMs() - this.lastFollowBeaconMs > FOLLOW_INTERVAL_MS) { this.lastFollowBeaconMs = nowMs(); if (this.myPosition()) this.queue(this.fillCommon(MT_POS), null); }
-    if (!this.setupRequired && nowMs() - this.lastBeaconMs > BEACON_INTERVAL_MS) { if (this.myPosition()) this.sendPosition(false); else this.lastBeaconMs = nowMs() - BEACON_INTERVAL_MS + 30000; }
+    if (!this.setupRequired && !this.hidden && this.members.some(m => m.theyFollowMe) && nowMs() - this.lastFollowBeaconMs > FOLLOW_INTERVAL_MS) { this.lastFollowBeaconMs = nowMs(); if (this.myPosition()) this.queue(this.fillCommon(MT_POS), null); }
+    if (!this.setupRequired && !this.hidden && nowMs() - this.lastBeaconMs > BEACON_INTERVAL_MS) { if (this.myPosition()) this.sendPosition(false); else this.lastBeaconMs = nowMs() - BEACON_INTERVAL_MS + 30000; }
     if (!this.dimmed && nowMs() - this.lastInputMs > DIM_AFTER_MS) { this.dimmed = true; this.dirty = true; }
     const offMin = OFF_CHOICES[this.offIdx];
     if (offMin && !this.screenOff && nowMs() - this.lastInputMs > offMin * 60000) { this.screenOff = true; this.dirty = true; }
@@ -443,7 +444,7 @@ class Pager {
     const gps = p ? `GPS` : "no GPS";
     let clock = "";
     if (p) { const d = new Date(Date.now() + virtualOffsetMs); let hh = d.getHours(); const ap = hh < 12 ? 'am' : 'pm'; hh = hh % 12 || 12; clock = `${hh}:${String(d.getMinutes()).padStart(2,'0')}${ap}  `; }
-    const right = `${this.quiet ? 'quiet  ' : ''}${clock}${gps}  ${this.world.batt}%`;
+    const right = `${clock}${this.hidden ? 'hidden' : gps}  ${this.world.batt}%`;
     h += `<div class="abs" style="right:8px;top:7px;font-size:14px;color:${C.DIM}">${escapeHtml(right)}</div>`;
     return h;
   }
@@ -645,7 +646,7 @@ class Pager {
     let y = 60;
     ME_ITEMS.forEach((it, i) => {
       if (i === this.meSel) h += this.box(4, y, 472, 32, C.SELECT, 8);
-      h += this.txt(i === 2 && this.quiet ? "Silence all: ON" : it, this.F(18), i === 1 ? '#FF6E6E' : (i === 2 && this.quiet ? C.ACCENT : C.TEXT), 16, y + 5, 0);
+      h += this.txt(i === 2 && this.hidden ? "Hide me: ON" : it, this.F(18), i === 1 ? '#FF6E6E' : (i === 2 && this.hidden ? C.ACCENT : C.TEXT), 16, y + 5, 0);
       h += `<div class="abs meitem" data-i="${i}" style="left:4px;top:${y}px;width:472px;height:32px;cursor:pointer"></div>`;
       y += 36;
     });
@@ -690,7 +691,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.25", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.26", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
