@@ -17,12 +17,17 @@
   #pagers { display:flex !important; flex-direction:column; align-items:center; gap:40px !important; }
   main { display:flex; flex-wrap:wrap; gap:26px; padding:22px; justify-content:center; align-items:flex-start; }
   .pager { position:relative; width:680px; height:530px; margin-top:150px; border-radius:34px; background:linear-gradient(170deg,#a7aaaf,#8f9297 60%,#85888d); box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -3px 0 rgba(0,0,0,.3); border:1px solid #6b6f74; outline:none; }
-  .pager .ant { position:absolute; bottom:100%; background:linear-gradient(90deg,#1b1d20,#34373b 45%,#1b1d20); border:1px solid #0d0e10; border-radius:8px 8px 3px 3px; box-shadow:0 0 0 1px rgba(255,255,255,.06) inset; }
-  .pager .ant.l { left:38px; width:26px; height:150px; margin-bottom:-6px; }
-  .pager .ant.l::before, .pager .ant.l::after { content:''; position:absolute; left:6px; right:6px; height:10px; background:#0e0f11; border-radius:2px; }
-  .pager .ant.l::before { top:34px; } .pager .ant.l::after { top:84px; }
-  .pager .ant.r { right:40px; width:40px; height:170px; margin-bottom:-6px; border-radius:10px 10px 4px 4px; }
-  .pager .ant .hinge { position:absolute; left:-4px; right:-4px; bottom:-10px; height:20px; background:#2b2e32; border-radius:6px; border:1px solid #111; }
+  .pager { z-index:0; }
+  .pager .ant { position:absolute; bottom:calc(100% - 3px); z-index:-1; background:linear-gradient(90deg,#141517 0%,#2e3135 30%,#3b3e43 48%,#2a2d31 70%,#101113 100%); border:1px solid #0a0b0c; border-radius:9px 9px 4px 4px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05), 2px 0 6px rgba(0,0,0,.35); }
+  .pager .ant.l { left:44px; width:24px; height:170px; }
+  .pager .ant.l::before, .pager .ant.l::after { content:''; position:absolute; left:5px; right:5px; height:9px; background:#0b0c0d; border-radius:2px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+  .pager .ant.l::before { top:40px; } .pager .ant.l::after { top:92px; }
+  .pager .ant.r { right:46px; width:40px; height:190px; border-radius:11px 11px 4px 4px; }
+  .pager .ant .hinge { position:absolute; left:-6px; right:-6px; bottom:0; height:26px; background:linear-gradient(#3a3d42,#1c1e21); border-radius:7px; border:1px solid #0a0b0c; box-shadow:0 2px 4px rgba(0,0,0,.5); }
+  .pager .ant .hinge::after { content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#555a60; box-shadow:inset 0 1px 2px rgba(0,0,0,.8); }
+  .pager .ant .tip { position:absolute; left:0; right:0; top:0; height:14px; border-radius:9px 9px 0 0; background:linear-gradient(#4a4e54,transparent); }
+  .pager .shadow-l, .pager .shadow-r { position:absolute; top:0; height:14px; background:linear-gradient(rgba(0,0,0,.35),transparent); border-radius:0 0 8px 8px; pointer-events:none; }
+  .pager .shadow-l { left:40px; width:32px; } .pager .shadow-r { right:42px; width:48px; }
   .pager .grille { position:absolute; left:28px; top:30px; width:52px; height:118px; background-image:radial-gradient(#4a4d52 1.6px, transparent 1.8px); background-size:8px 8px; opacity:.9; }
   .pager .brand { position:absolute; left:30px; top:154px; font-size:10px; letter-spacing:1px; color:#4a4d52; font-weight:700; }
   .pager .screenwrap { position:absolute; left:96px; top:26px; display:block; }
@@ -59,7 +64,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.32</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.33</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or click the knob = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -703,7 +708,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.32", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.33", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -775,7 +780,7 @@ function buildPager(p, idx) {
   const el = document.createElement('div');
   el.className = 'pager'; p.el = el;
   el.innerHTML = `
-    <div class="ant l"><div class="hinge"></div></div><div class="ant r"><div class="hinge"></div></div>
+    <div class="ant l"><div class="tip"></div><div class="hinge"></div></div><div class="ant r"><div class="tip"></div><div class="hinge"></div></div><div class="shadow-l"></div><div class="shadow-r"></div>
     <div class="grille"></div><div class="brand">LILYGO</div>
     <div class="screenwrap">
       <div class="screen"><div class="inner"></div></div>
