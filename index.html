@@ -309,7 +309,7 @@ body.dark #guide{background:#06281e}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 87 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 88 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -3368,11 +3368,16 @@ function packGraph(xs,ys,adj){const n=xs.length;const off=new Uint32Array(n+1);l
 const KN=['highway','road','street','dirt','trail'];
 function graphKey(){let n=0;for(const k of ['t','p','s'])n+=(D0['r'+k]||[]).length*3+(V.r[k]||[]).length*5;n+=(VR.m||[]).length;n+=(DL.minor||[]).length*7+(DL.dirt||[]).length*11+(DL.trail||[]).length*13;return 'g2_'+n+'_'+(window.MAPS?MAPS.length:0);}
 function gdb(){return new Promise((res,rej)=>{const r=indexedDB.open('routegraph',1);r.onupgradeneeded=()=>r.result.createObjectStore('g');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-async function loadGraphCache(){try{const db=await gdb();const key=graphKey();const v=await new Promise((res,rej)=>{const t=db.transaction('g').objectStore('g').get(key);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);});if(v){RG=v;indexGraph();return true;}}catch(e){}return false;}
+async function loadGraphCache(){try{const db=await gdb();const key=graphKey();const v=await new Promise((res,rej)=>{const t=db.transaction('g').objectStore('g').get(key);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);});if(v){RG=v;await indexGraphAsync();return true;}}catch(e){}return false;}
 async function saveGraphCache(){try{const db=await gdb();const key=graphKey();const {xs,ys,off,to,cost,kind,n}=RG;await new Promise((res,rej)=>{const tx=db.transaction('g','readwrite');tx.objectStore('g').clear();tx.objectStore('g').put({xs,ys,off,to,cost,kind,n},key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(e){}}
-function indexGraph(){const {xs,n}=RG;const gs=200/m2px();RG.gs=gs;RG.grid=new Map();for(let i=0;i<n;i++){const k=Math.floor(xs[i]/gs)+','+Math.floor(RG.ys[i]/gs);(RG.grid.get(k)||RG.grid.set(k,[]).get(k)).push(i);}
-  RG.lab=(D0.names||[]).map(q=>[lon2x(q[2],0),lat2y(q[3],0),q[0]]);RG.lgrid=new Map();const ls=400/m2px();RG.ls=ls;RG.lab.forEach((l,i)=>{const k=Math.floor(l[0]/ls)+','+Math.floor(l[1]/ls);(RG.lgrid.get(k)||RG.lgrid.set(k,[]).get(k)).push(i);});}
-function buildGraph(){
+function indexGraph(){const {xs,ys,n}=RG;const gs=200/m2px();RG.gs=gs;RG.grid=new Map();const grid=RG.grid;const fl=Math.floor;
+  for(let i=0;i<n;i++){const k=fl(xs[i]/gs)*1e6+fl(ys[i]/gs);let a=grid.get(k);if(a===undefined){a=[];grid.set(k,a);}a.push(i);}
+  RG.lab=(D0.names||[]).map(q=>[lon2x(q[2],0),lat2y(q[3],0),q[0]]);RG.lgrid=new Map();const ls=400/m2px();RG.ls=ls;RG.lab.forEach((l,i)=>{const k=fl(l[0]/ls)*1e6+fl(l[1]/ls);let a=RG.lgrid.get(k);if(a===undefined){a=[];RG.lgrid.set(k,a);}a.push(i);});}
+// same as indexGraph but in slices so the screen never freezes
+function indexGraphAsync(){return new Promise(res=>{const {xs,ys,n}=RG;const gs=200/m2px();RG.gs=gs;RG.grid=new Map();const grid=RG.grid;const fl=Math.floor;let i=0;
+  const step=()=>{const end=Math.min(n,i+60000);for(;i<end;i++){const k=fl(xs[i]/gs)*1e6+fl(ys[i]/gs);let a=grid.get(k);if(a===undefined){a=[];grid.set(k,a);}a.push(i);}
+    if(i<n)setTimeout(step,0);else{RG.lab=(D0.names||[]).map(q=>[lon2x(q[2],0),lat2y(q[3],0),q[0]]);RG.lgrid=new Map();const ls=400/m2px();RG.ls=ls;RG.lab.forEach((l,j)=>{const k=fl(l[0]/ls)*1e6+fl(l[1]/ls);let a=RG.lgrid.get(k);if(a===undefined){a=[];RG.lgrid.set(k,a);}a.push(j);});res();}};step();});}
+function buildCore(IN){const {mpx,L,RK}=IN;const m2px=()=>mpx;const prepL=x=>x,prepR=x=>x;const VR={m:L.m},V={r:{t:L.t,p:L.p,s:L.s}},D0={rt:L.rt,rp:L.rp,rs:L.rs},DL={minor:L.minor,dirt:L.dirt,trail:L.trail};
   const t0=Date.now();const key=new Map();const xs=[],ys=[];const adj=[];const q=(x,y)=>{const k=(Math.round(x*2e4))+','+(Math.round(y*2e4));let i=key.get(k);if(i==null){i=xs.length;key.set(k,i);xs.push(x);ys.push(y);adj.push([]);}return i;};
   const addLines=(list,kind)=>{const [w]=RK[kind];for(const l of list){const f=l.f;let prev=q(f[0],f[1]);for(let i=2;i<f.length;i+=2){const n=q(f[i],f[i+1]);if(n===prev)continue;const d=Math.hypot(f[i]-f[i-2],f[i+1]-f[i-1]);adj[prev].push(n,d*w,kind);adj[n].push(prev,d*w,kind);prev=n;}}};
   // detailed roads only (the coarse overview set V.r has 1-3 km segments and would create false shortcuts)
@@ -3411,15 +3416,26 @@ function buildGraph(){
    const gs2=300/mpx0;const g2=new Map();for(let i=0;i<n0;i++){const k=Math.floor(xs[i]/gs2)+','+Math.floor(ys[i]/gs2);(g2.get(k)||g2.set(k,[]).get(k)).push(i);}
    let bridged=0;for(let ci=0;ci<members.length;ci++){if(ci===big)continue;const mem=members[ci];if(mem.every(u=>u>=nDetail))continue;let best=-1,bd=(1500/mpx0)**2,bu=-1;for(const u of mem){const cx0=Math.floor(xs[u]/gs2),cy0=Math.floor(ys[u]/gs2);for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const arr=g2.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const j of arr){if(comp[j]!==big)continue;const d=(xs[j]-xs[u])**2+(ys[j]-ys[u])**2;if(d<bd){bd=d;best=j;bu=u;}}}}
      if(best>=0){link(bu,best,2.5);bridged++;}}
-   window.__RTB=bridged;}
-  RG=packGraph(xs,ys,adj);
-  indexGraph();saveGraphCache();
-  console.log('route graph',xs.length,'nodes, joined',joined,'dead ends, crossed',crossed,'in',Date.now()-t0,'ms');}
+   if(typeof window!=="undefined")window.__RTB=bridged;}
+  return packGraph(xs,ys,adj);}
+
+const __WSRC=()=>`${packGraph.toString()}\n${buildCore.toString()}\n${gdb.toString()}
+self.onmessage=async e=>{const g=buildCore(e.data);try{const db=await gdb();await new Promise((res,rej)=>{const tx=db.transaction('g','readwrite');tx.objectStore('g').clear();tx.objectStore('g').put({xs:g.xs,ys:g.ys,off:g.off,to:g.to,cost:g.cost,kind:g.kind,n:g.n},e.data.key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(err){}
+self.postMessage(g,[g.xs.buffer,g.ys.buffer,g.off.buffer,g.to.buffer,g.cost.buffer,g.kind.buffer]);};`;
+let __building=null;
+function graphInputs(){const L={};const P=l=>({f:l.f,b:l.b});L.m=(VR.m||[]).map(P);for(const k of ['t','p','s']){L[k]=prepR(V.r[k]||[]).map(P);L['r'+k]=prepL(D0['r'+k]||[]).map(P);}
+  L.minor=(DL.minor||[]).map(P);L.dirt=(DL.dirt||[]).map(P);L.trail=(DL.trail||[]).map(P);return {mpx:m2px(),L,RK,key:graphKey()};}
+function buildGraphAsync(){if(RG)return Promise.resolve(RG);if(__building)return __building;
+  __building=new Promise((res,rej)=>{try{const blob=new Blob([__WSRC()],{type:'text/javascript'});const w=new Worker(URL.createObjectURL(blob));const t0=Date.now();
+    w.onmessage=async e=>{RG=e.data;const ti=performance.now();await indexGraphAsync();console.log('route graph',RG.n,'nodes in',Date.now()-t0,'ms (worker), index',Math.round(performance.now()-ti),'ms');w.terminate();__building=null;res(RG);};
+    w.onerror=err=>{console.warn('route worker failed',err.message);w.terminate();__building=null;try{buildGraph();res(RG);}catch(e){rej(e);}};
+    w.postMessage(graphInputs());}catch(e){try{buildGraph();res(RG);}catch(e2){rej(e2);}}});return __building;}
+function buildGraph(){RG=buildCore(graphInputs());indexGraph();saveGraphCache();}
 function nearNode(x,y,maxM){const gs=RG.gs,r=Math.ceil((maxM/m2px())/gs);let best=-1,bd=1e18;const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);
-  for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const d=(RG.xs[i]-x)**2+(RG.ys[i]-y)**2;if(d<bd){bd=d;best=i;}}}
+  for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)*1e6+(cy0+b));if(!arr)continue;for(const i of arr){const d=(RG.xs[i]-x)**2+(RG.ys[i]-y)**2;if(d<bd){bd=d;best=i;}}}
   return Math.sqrt(bd)*m2px()<=maxM?best:-1;}
 function shieldAt(x,y){if(!RG.sh){RG.sh=(V.rf||[]).map(r=>[lon2x(r[1],0),lat2y(r[2],0),r[0]]);}let best='',bd=(2500/m2px())**2;for(const [lx,ly,nm] of RG.sh){const d=(lx-x)**2+(ly-y)**2;if(d<bd){bd=d;best=nm;}}return best;}
-function nameAt(x,y){const ls=RG.ls;let best='',bd=(120/m2px())**2;const cx0=Math.floor(x/ls),cy0=Math.floor(y/ls);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const arr=RG.lgrid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const l=RG.lab[i];const d=(l[0]-x)**2+(l[1]-y)**2;if(d<bd){bd=d;best=l[2];}}}return best;}
+function nameAt(x,y){const ls=RG.ls;let best='',bd=(120/m2px())**2;const cx0=Math.floor(x/ls),cy0=Math.floor(y/ls);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const arr=RG.lgrid.get((cx0+a)*1e6+(cy0+b));if(!arr)continue;for(const i of arr){const l=RG.lab[i];const d=(l[0]-x)**2+(l[1]-y)**2;if(d<bd){bd=d;best=l[2];}}}return best;}
 // binary heap
 function Heap(){this.a=[];}Heap.prototype.push=function(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p;}};
 Heap.prototype.pop=function(){const a=this.a;const top=a[0];const last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m;}}return top;};
@@ -3454,7 +3470,7 @@ function makeSteps(path,kinds){const xs=RG.xs,ys=RG.ys;const mpx=m2px();const n=
 function fmtDist(m){const ft=m*3.28084;if(ft<1000)return Math.round(ft/50)*50+' ft';const mi=m/1609.34;return (mi<10?mi.toFixed(1):Math.round(mi))+' mi';}
 function routeTo(la,lo,name,walk){if(!ME){gpsMsg('📡 Getting your GPS location first…','wait');return waitFix(90000).then(m=>{if(!m){gpsMsg('Could not get a GPS fix yet. Go outside and try again.','bad');return;}routeTo(la,lo,name,walk);});}
   if(RG&&window.__graphDirty){RG=null;}window.__graphDirty=false;
-  if(!RG){gpsMsg('Preparing roads for directions… (first time only)','wait');return (async()=>{if(!(await loadGraphCache())){await new Promise(r=>setTimeout(r,30));buildGraph();}gs.style.display='none';routeTo(la,lo,name,walk);})();}
+  if(!RG){gpsMsg('Preparing roads for directions… (first time only)','wait');return (async()=>{if(!__building&&!(await loadGraphCache())){}if(!RG)await buildGraphAsync();gs.style.display='none';routeTo(la,lo,name,walk);})();}
   const sx=lon2x(ME.lo,0),sy=lat2y(ME.la,0),tx=lon2x(lo,0),ty=lat2y(la,0);
   const s=nearNode(sx,sy,800),t=nearNode(tx,ty,800);
   if(s<0){openPop('<h3>No road near you</h3><p class="lead">No road on this map within half a mile of your location.</p><button class="pri" id="rok">OK</button>');document.getElementById('rok').onclick=()=>pop.style.display='none';return;}
@@ -3517,15 +3533,17 @@ window.__RT.test=async function(la1,lo1,la2,lo2){if(!RG){if(!(await loadGraphCac
   return {mi:(d/1609).toFixed(2),n:r.path.length,kinds,ll:r.path.map(i=>[+y2lat(RG.ys[i],0).toFixed(4),+x2lon(RG.xs[i],0).toFixed(4)])};};
 window.__RT.kinds=async function(){if(!RG){if(!(await loadGraphCache()))buildGraph();}const c=[0,0,0,0,0];for(let e=0;e<RG.kind.length;e++)c[RG.kind[e]]++;return {c,key:graphKey(),rt:(D0.rt||[]).length,rp:(D0.rp||[]).length};};
 window.__RT.named=async function(la1,lo1,la2,lo2,walk){if(!RG){if(!(await loadGraphCache()))buildGraph();}const s=nearNode(lon2x(lo1,0),lat2y(la1,0),800),t=nearNode(lon2x(lo2,0),lat2y(la2,0),800);const r=astar(s,t,!!walk);if(!r)return null;const {steps,total}=makeSteps(r.path,r.kinds);return {mi:(total/1609).toFixed(2),steps:steps.map(x=>x.txt+' '+Math.round(x.dist)+'m')};};
-window.__RT.near=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);const out=[];const gs=RG.gs,r=Math.ceil((m/m2px())/gs);const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<m){const ks=[];for(let e=RG.off[i];e<RG.off[i+1];e++)ks.push(KN[RG.kind[e]][0]);out.push([Math.round(d),ks.join(''),nameAt(RG.xs[i],RG.ys[i])]);}}}return out.sort((a,b)=>a[0]-b[0]).slice(0,25);};
+window.__RT.near=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);const out=[];const gs=RG.gs,r=Math.ceil((m/m2px())/gs);const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)*1e6+(cy0+b));if(!arr)continue;for(const i of arr){const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<m){const ks=[];for(let e=RG.off[i];e<RG.off[i+1];e++)ks.push(KN[RG.kind[e]][0]);out.push([Math.round(d),ks.join(''),nameAt(RG.xs[i],RG.ys[i])]);}}}return out.sort((a,b)=>a[0]-b[0]).slice(0,25);};
 
 // prepare the road network in the background on first launch so Directions is instant later
-setTimeout(async()=>{try{if(RG)return;if(await loadGraphCache())return;const run=()=>{try{if(!RG)buildGraph();}catch(e){}};if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:20000});else setTimeout(run,4000);}catch(e){}},6000);
+setTimeout(async()=>{try{if(RG)return;if(await loadGraphCache())return;const run=()=>{buildGraphAsync().catch(()=>{});};if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:20000});else setTimeout(run,4000);}catch(e){}},6000);
 window.__RT.fw=async function(){if(!RG){if(!(await loadGraphCache()))buildGraph();}let hw=0,linked=0;for(let i=0;i<RG.n;i++){let isH=false,other=false;for(let e=RG.off[i];e<RG.off[i+1];e++){if(RG.kind[e]===0)isH=true;else other=true;}if(isH){hw++;if(other)linked++;}}return {hw,linked};};
-window.__RT.deg=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);const out=[];const gs=RG.gs,r=Math.ceil((m/m2px())/gs);const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<m){const ks=[];for(let e=RG.off[i];e<RG.off[i+1];e++)ks.push(KN[RG.kind[e]][0]+Math.round(RG.cost[e]*m2px()));out.push([Math.round(d),ks.join(' ')]);}}}return out.sort((a,b)=>a[0]-b[0]).slice(0,30);};
+window.__RT.deg=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);const out=[];const gs=RG.gs,r=Math.ceil((m/m2px())/gs);const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)*1e6+(cy0+b));if(!arr)continue;for(const i of arr){const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<m){const ks=[];for(let e=RG.off[i];e<RG.off[i+1];e++)ks.push(KN[RG.kind[e]][0]+Math.round(RG.cost[e]*m2px()));out.push([Math.round(d),ks.join(' ')]);}}}return out.sort((a,b)=>a[0]-b[0]).slice(0,30);};
 window.__RT.hwnear=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);let best=1e9,bk=-1;for(let i=0;i<RG.n;i++){let h=false;for(let e=RG.off[i];e<RG.off[i+1];e++)if(RG.kind[e]<=1)h=true;if(!h)continue;const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<best){best=d;bk=i;}}return {nearestBigRoadM:Math.round(best),key:graphKey(),cached:!!RG.fromCache};};
+window.__RT.build=buildGraphAsync;window.__RT.key=graphKey;
+window.__RT.load=loadGraphCache;
 
-const APPV=87;
+const APPV=88;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
