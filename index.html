@@ -277,6 +277,21 @@ body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
 #lay details.more .mis{font-size:15px;font-weight:400;opacity:.92}
 #lay details.more[open]{background:#eef6ef!important}
 #lay details.more[open] label{background:#eef6ef}
+
+/* directions */
+.dirrow{display:flex;gap:8px;margin-top:12px}
+.dirrow .dirbtn{flex:1;font-size:19px;padding:14px 8px;border-radius:12px;border:2px solid #1a73e8;background:#fff;color:#1a73e8;font-weight:700}
+.dirrow .dirbtn.pri{background:#1a73e8;color:#fff}
+#guide{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:60;background:#0b3d2e;color:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:12px 14px 10px;font-family:inherit}
+#guide .garrow{float:left;font-size:44px;line-height:52px;width:56px;text-align:center;margin-right:8px}
+#guide .gtxt{overflow:hidden;min-height:52px;padding-right:40px}
+#guide .gnext{font-size:21px;font-weight:700;line-height:1.2}
+#guide .gdist{font-size:26px;font-weight:800;color:#b7f0c8;margin-top:2px}
+#guide .gx{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:36px;text-align:center;padding:0}
+#guide .gfoot{clear:both;display:flex;justify-content:space-between;gap:10px;font-size:15px;opacity:.9;margin-top:8px;border-top:1px solid rgba(255,255,255,.2);padding-top:6px}
+#guide .gto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guide .gtot{white-space:nowrap;font-weight:700}
+body.dark #guide{background:#06281e}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hdr" class="box"><b id="ttl">Offline</b><ul class="how"><li><span class="k">Drag</span> the map to move around</li><li><span class="k">Scroll</span> or <span class="k">+ / −</span> buttons (bottom right) to zoom in and out</li><li><span class="k">Tap a place</span> (🏥🚒🚓🏫…) to see what it is and how far away</li><li><span class="k">◎ Where am I</span> shows you on the map (GPS works with no cell service)</li><li><span class="k">⌂</span> button jumps back to Temecula</li></ul><span class="src">Works with no internet. Map data: OpenStreetMap.</span></div>
@@ -294,7 +309,7 @@ body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 86 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 87 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -389,6 +404,7 @@ function render(){
     for(const r of RINGS){const [,yy]=px(C[0]+r/69.05,C[1]);const rp=ccy-yy;if(rp<25)continue;cx.beginPath();cx.arc(ccx,ccy,rp,0,7);cx.stroke();cx.fillText(r+' mi',ccx+3,ccy-rp-3);}cx.setLineDash([]);}
   if(sel){const [a,b]=px(C[0],C[1]),[c2,d]=px(sel.lat,sel.lon);cx.setLineDash([7,5]);cx.lineWidth=2.5;cx.strokeStyle=COL[sel.layer];cx.beginPath();cx.moveTo(a,b);cx.lineTo(c2,d);cx.stroke();cx.setLineDash([]);}
   const r=z>=11?7:z>=9?5.5:4.5;const lab=document.getElementById('lbl').checked;const boxes=[];
+  if(window.ROUTEDRAW)ROUTEDRAW(cx,z,ox,oy);
   window._hits=[];
   const order=LAY.map(l=>l[0]).slice().reverse();
   for(const L of order){if(!on[L])continue;for(const p of P){if(p.layer!==L)continue;const [x,y]=px(p.lat,p.lon);if(x<-20||y<-20||x>W+20||y>H+20)continue;shape(L,x,y,(p===sel?r*1.6:r),COL[L]);if(p===sel){cx.beginPath();cx.arc(x,y,r*2.6,0,7);cx.lineWidth=3;cx.strokeStyle=COL[L];cx.stroke();}window._hits.push([x,y,p]);}}
@@ -428,7 +444,7 @@ function pick(x,y){let best=null,bd=14;for(const [hx,hy,p] of window._hits||[]){
     const cp=d=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(d/22.5)%16];
     let mine='';try{if(ME){const d=dm(ME.la,ME.lo,best.lat,best.lon),b=bg(ME.la,ME.lo,best.lat,best.lon);mine='<div class="fromme">From you: <b>'+d.toFixed(1)+' mi</b> · heading <b>'+Math.round(b)+'° '+cp(b)+'</b></div>';}}catch(e){}
     const d0=dm(C[0],C[1],best.lat,best.lon),b0=bg(C[0],C[1],best.lat,best.lon);
-    pop.innerHTML='<button class="x" aria-label="Close">×</button><div class="pk">'+em+' '+esc(best.name||lab)+'</div><div style="color:#555;font-size:15px">'+esc(lab)+'</div>'+mine+(window.POIEXTRA?POIEXTRA(best):'')+'<table><tr><td>From Temecula ctr</td><td>'+d0.toFixed(1)+' mi · heading '+Math.round(b0)+'° '+cp(b0)+'</td></tr></table><small>'+best.lat.toFixed(5)+', '+best.lon.toFixed(5)+' · OpenStreetMap — call ahead if you can; not every place is staffed 24/7</small>';
+    pop.innerHTML='<button class="x" aria-label="Close">×</button><div class="pk">'+em+' '+esc(best.name||lab)+'</div><div style="color:#555;font-size:15px">'+esc(lab)+'</div>'+mine+(window.POIEXTRA?POIEXTRA(best):'')+(window.ROUTEBTN?ROUTEBTN(best):'')+'<table><tr><td>From Temecula ctr</td><td>'+d0.toFixed(1)+' mi · heading '+Math.round(b0)+'° '+cp(b0)+'</td></tr></table><small>'+best.lat.toFixed(5)+', '+best.lon.toFixed(5)+' · OpenStreetMap — call ahead if you can; not every place is staffed 24/7</small>';
     pop.style.display='block';pop.querySelector('.x').onclick=()=>{sel=null;pop.style.display='none';draw();};draw();return;}
   const chips=f=>f.split(', ').map(x=>{const c=x.endsWith(' (control)');const v=x.replace(' (control)','');return '<span class="fq'+(c?' fc':'')+'">'+esc(v)+'<small> MHz'+(c?' · control':'')+'</small></span>';}).join('');
   let agh='';if(best.ag){agh=best.ag.map(([n,c,f])=>'<div class="agb" style="border-color:'+COL[c]+'"><div class="agn" style="background:'+COL[c]+'">'+esc(n)+'</div><div class="agf">'+chips(f)+'</div></div>').join('');}
@@ -457,12 +473,12 @@ let gpsHid=false,gpsT=null;function gpsMsg(s,cls){gs.textContent=s;gs.className=
 function startGPS(){gpsHid=false;if(!('geolocation' in navigator)){gpsMsg('This browser has no GPS access','bad');return;}
   if(wid!=null){follow=true;if(ME){if(z<13)z=13;setCenter(ME.la,ME.lo);draw();}return;}
   follow=true;gpsMsg('📡 Searching for GPS satellites… (can take 30 s – a few min with no cell service; go outside)','wait');const gt0=Date.now();
-  if(SAVER)setTimeout(()=>{if(wid!=null&&SAVER&&Date.now()-gt0>=89000){navigator.geolocation.clearWatch(wid);wid=null;if(!ME)gpsMsg('No GPS fix yet — GPS turned off to save battery. Go outside and tap Where am I again.','bad');}},90000);
+  if(SAVER)setTimeout(()=>{if(wid!=null&&SAVER&&!window.GUIDING&&Date.now()-gt0>=89000){navigator.geolocation.clearWatch(wid);wid=null;if(!ME)gpsMsg('No GPS fix yet — GPS turned off to save battery. Go outside and tap Where am I again.','bad');}},90000);
   wid=navigator.geolocation.watchPosition(p=>{const first=!ME;ME={la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy||0,hd:p.coords.heading,sp:p.coords.speed,t:p.timestamp};
     const sp=ME.sp!=null&&!isNaN(ME.sp)?' · '+(ME.sp*2.23694).toFixed(0)+' mph':'';
     gpsMsg('📍 GPS ±'+Math.round(ME.acc*3.28084)+' ft · '+ME.la.toFixed(5)+', '+ME.lo.toFixed(5)+sp+' · '+distMi(C[0],C[1],ME.la,ME.lo).toFixed(1)+' mi from Temecula ctr','ok');
-    if(first&&z<12)z=12;if(follow)setCenter(ME.la,ME.lo);if(sel)pick2(sel);
-    if(SAVER&&wid!=null&&(ME.acc<=25||Date.now()-gt0>45000)){navigator.geolocation.clearWatch(wid);wid=null;gs.textContent+=' · GPS off (battery saver)';}draw();},
+    if(first&&z<12)z=12;if(follow)setCenter(ME.la,ME.lo);if(sel)pick2(sel);document.dispatchEvent(new Event('gpsfix'));
+    if(SAVER&&!window.GUIDING&&wid!=null&&(ME.acc<=25||Date.now()-gt0>45000)){navigator.geolocation.clearWatch(wid);wid=null;gs.textContent+=' · GPS off (battery saver)';}draw();},
    e=>{gpsMsg(e.code===1?'Location permission is off — allow location for this app in phone Settings':'GPS: '+e.message+' — still trying','bad');},
    {enableHighAccuracy:true,maximumAge:0,timeout:120000});}
 function pick2(p){const h=(window._hits||[]).find(q=>q[2]===p);if(h)pick(h[0],h[1]);}
@@ -967,7 +983,7 @@ function addTile(D,layers,tz,tx,ty){const N=2**tz;
 const MAPS=[];
 window.LANDR=window.LANDR||[];
 function landFor(m){const N=2**14,t2=(x,y)=>[lon2x(x/N*360-180,0),lat2y(Math.atan(Math.sinh(Math.PI*(1-2*y/N)))*180/Math.PI,0)];for(const [x,y] of tilesAround(m.la,m.lo,m.mi,14)){const a=t2(x,y),b=t2(x+1,y+1);LANDR.push([a[0],a[1],b[0],b[1]]);}}
-function mergeMap(d,m){if(m)landFor(m);const add=(dst,src)=>{for(const x of src)dst.push(x);};
+function mergeMap(d,m){window.__graphDirty=true;if(m)landFor(m);const add=(dst,src)=>{for(const x of src)dst.push(x);};
   add(VR.m,prepL(d.m));add(VR.t,prepL(d.t));add(VR.p,prepL(d.p));add(VR.s,prepL(d.s));
   for(const k of ['minor','dirt','trail','river'])add(DL[k],prepL(d[k]));
   add(PG.g,prepL(d.green));add(PG.w,prepL(d.water));
@@ -3336,8 +3352,180 @@ function neCounty(lo,la){
   return null;}
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
+// ---------- offline directions: route on the roads stored on this phone, then guide ----------
+// Graph is built once from VR (major roads) + DL.minor/dirt/trail. Coordinates are z0 web-mercator pixels (same as drawing).
+let RG=null;          // {nodes:Float64Array xy, adj:[[nodeIdx,cost,kind],...], names:[...]}
+let ROUTE=null;       // {pts:[[x,y]...] z0 px, ll:[[la,lo]...], steps:[{i,txt,dist}], mi, name, dest:{la,lo,name}}
+let GUIDE=false,GUIDE_STEP=0,GUIDE_OFF=0,GUIDE_LAST=0,GUIDE_ON=false;
+const RK={m:[0.6,'highway'],t:[0.75,'road'],p:[0.85,'road'],s:[1.1,'street'],minor:[1.6,'street'],dirt:[4,'dirt road'],trail:[8,'trail']};
+const KPX=()=>{const la=center()[0];return 156543.03*Math.cos(la*Math.PI/180)/1;}; // meters per z0 pixel at this latitude (256px world)
+function m2px(){const la=(ME?ME.la:center()[0]);return 40075016.7*Math.cos(la*Math.PI/180)/256;} // meters per z0 px
 
-const APPV=86;
+function packGraph(xs,ys,adj){const n=xs.length;const off=new Uint32Array(n+1);let m=0;for(let i=0;i<n;i++){off[i]=m;m+=adj[i].length/3;}off[n]=m;
+  const to=new Uint32Array(m),cost=new Float32Array(m),kind=new Uint8Array(m);const KI={highway:0,road:1,street:2,'dirt road':3,trail:4,m:0,t:1,p:1,s:2,minor:2,dirt:3};
+  let p=0;for(let i=0;i<n;i++){const a=adj[i];for(let k=0;k<a.length;k+=3){to[p]=a[k];cost[p]=a[k+1];kind[p]=KI[a[k+2]]??2;p++;}}
+  return {xs:Float64Array.from(xs),ys:Float64Array.from(ys),off,to,cost,kind,n};}
+const KN=['highway','road','street','dirt','trail'];
+function graphKey(){let n=0;for(const k of ['t','p','s'])n+=(D0['r'+k]||[]).length*3+(V.r[k]||[]).length*5;n+=(VR.m||[]).length;n+=(DL.minor||[]).length*7+(DL.dirt||[]).length*11+(DL.trail||[]).length*13;return 'g2_'+n+'_'+(window.MAPS?MAPS.length:0);}
+function gdb(){return new Promise((res,rej)=>{const r=indexedDB.open('routegraph',1);r.onupgradeneeded=()=>r.result.createObjectStore('g');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function loadGraphCache(){try{const db=await gdb();const key=graphKey();const v=await new Promise((res,rej)=>{const t=db.transaction('g').objectStore('g').get(key);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);});if(v){RG=v;indexGraph();return true;}}catch(e){}return false;}
+async function saveGraphCache(){try{const db=await gdb();const key=graphKey();const {xs,ys,off,to,cost,kind,n}=RG;await new Promise((res,rej)=>{const tx=db.transaction('g','readwrite');tx.objectStore('g').clear();tx.objectStore('g').put({xs,ys,off,to,cost,kind,n},key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(e){}}
+function indexGraph(){const {xs,n}=RG;const gs=200/m2px();RG.gs=gs;RG.grid=new Map();for(let i=0;i<n;i++){const k=Math.floor(xs[i]/gs)+','+Math.floor(RG.ys[i]/gs);(RG.grid.get(k)||RG.grid.set(k,[]).get(k)).push(i);}
+  RG.lab=(D0.names||[]).map(q=>[lon2x(q[2],0),lat2y(q[3],0),q[0]]);RG.lgrid=new Map();const ls=400/m2px();RG.ls=ls;RG.lab.forEach((l,i)=>{const k=Math.floor(l[0]/ls)+','+Math.floor(l[1]/ls);(RG.lgrid.get(k)||RG.lgrid.set(k,[]).get(k)).push(i);});}
+function buildGraph(){
+  const t0=Date.now();const key=new Map();const xs=[],ys=[];const adj=[];const q=(x,y)=>{const k=(Math.round(x*2e4))+','+(Math.round(y*2e4));let i=key.get(k);if(i==null){i=xs.length;key.set(k,i);xs.push(x);ys.push(y);adj.push([]);}return i;};
+  const addLines=(list,kind)=>{const [w]=RK[kind];for(const l of list){const f=l.f;let prev=q(f[0],f[1]);for(let i=2;i<f.length;i+=2){const n=q(f[i],f[i+1]);if(n===prev)continue;const d=Math.hypot(f[i]-f[i-2],f[i+1]-f[i-1]);adj[prev].push(n,d*w,kind);adj[n].push(prev,d*w,kind);prev=n;}}};
+  // detailed roads only (the coarse overview set V.r has 1-3 km segments and would create false shortcuts)
+  // coarse overview roads (V.r) have 1-3 km segments: subdivide to ~50 m so junction snapping/crossing works
+  const dense=(list)=>{const step=50/m2px();return list.map(l=>{const f=l.f;const out=[f[0],f[1]];for(let i=2;i<f.length;i+=2){const dx=f[i]-f[i-2],dy=f[i+1]-f[i-1];const d=Math.hypot(dx,dy);const n=Math.max(1,Math.ceil(d/step));for(let j=1;j<=n;j++)out.push(f[i-2]+dx*j/n,f[i-1]+dy*j/n);}return {f:Float64Array.from(out),b:l.b};});};
+  for(const k of ['t','p','s'])addLines(dense(prepR(V.r[k]||[])).concat(prepL(D0['r'+k]||[])),k);
+  addLines(DL.minor||[],'minor');addLines(DL.dirt||[],'dirt');addLines(DL.trail||[],'trail');
+  const nDetail=xs.length;
+  // freeways: coarse data, densified, no cross-joins (overpasses), linked to the nearest road node within 60 m (= ramps/junctions)
+  addLines(dense(VR.m||[]),'m');
+  // 1) merge nodes that are within ~12 m of each other (intersections rarely share an exact point after simplification)
+  const mpx0=m2px();const cs=12/mpx0;const cell=new Map();const ck=(x,y)=>Math.floor(x/cs)+','+Math.floor(y/cs);
+  for(let i=0;i<xs.length;i++){const k=ck(xs[i],ys[i]);(cell.get(k)||cell.set(k,[]).get(k)).push(i);}
+  const link=(i,j,w)=>{adj[i].push(j,Math.hypot(xs[i]-xs[j],ys[i]-ys[j])*w,'street');adj[j].push(i,Math.hypot(xs[i]-xs[j],ys[i]-ys[j])*w,'street');};
+  for(let i=0;i<xs.length;i++){const cx0=Math.floor(xs[i]/cs),cy0=Math.floor(ys[i]/cs);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const arr=cell.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const j of arr){if(j<=i)continue;if(Math.hypot(xs[i]-xs[j],ys[i]-ys[j])<cs)link(i,j,1);}}}
+  {const gsF=150/mpx0;let fl=0;for(let i=nDetail;i<xs.length;i++){const cx0=Math.floor(xs[i]/cs),cy0=Math.floor(ys[i]/cs);let best=-1,bd=gsF*gsF;const R=Math.ceil(gsF/cs);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const arr=cell.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const j of arr){if(j>=nDetail)continue;const d=(xs[i]-xs[j])**2+(ys[i]-ys[j])**2;if(d<bd){bd=d;best=j;}}}if(best>=0){link(i,best,1);fl++;}}}
+  // 2) dead ends: connect an endpoint to the nearest road SEGMENT within 60 m (T-junctions)
+  // 3) crossings: where two segments cross without a shared point, add a node at the crossing
+  const segs=[];for(let i=0;i<nDetail;i++){const a=adj[i];for(let k=0;k<a.length;k+=3){const j=a[k];if(j>i&&j<nDetail)segs.push([i,j]);}}
+  const ss=130/mpx0;const sgrid=new Map();const segCells=(q)=>{const [i,j]=segs[q];const x0=Math.min(xs[i],xs[j]),x1=Math.max(xs[i],xs[j]),y0=Math.min(ys[i],ys[j]),y1=Math.max(ys[i],ys[j]);const out=[];for(let gx=Math.floor(x0/ss);gx<=Math.floor(x1/ss);gx++)for(let gy=Math.floor(y0/ss);gy<=Math.floor(y1/ss);gy++)out.push(gx+','+gy);return out;};
+  for(let q=0;q<segs.length;q++)for(const k of segCells(q))(sgrid.get(k)||sgrid.set(k,[]).get(k)).push(q);
+  const lim=120/mpx0;let joined=0;
+  for(let i=0;i<nDetail;i++){if(adj[i].length!==3)continue;const px=xs[i],py=ys[i];const gx=Math.floor(px/ss),gy=Math.floor(py/ss);let best=-1,bd=lim*lim,bt=0;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const arr=sgrid.get((gx+a)+','+(gy+b));if(!arr)continue;for(const q of arr){const [u,v]=segs[q];if(u===i||v===i||u===adj[i][0]||v===adj[i][0])continue;const ax=xs[u],ay=ys[u],bx=xs[v],by=ys[v];const dx=bx-ax,dy=by-ay;const L=dx*dx+dy*dy;if(!L)continue;let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx,qy=ay+t*dy;const d=(qx-px)**2+(qy-py)**2;if(d<bd){bd=d;best=q;bt=t;}}}
+    if(best>=0){const [u,v]=segs[best];const ax=xs[u],ay=ys[u],bx=xs[v],by=ys[v];const qx=ax+bt*(bx-ax),qy=ay+bt*(by-ay);
+      const n=xs.length;xs.push(qx);ys.push(qy);adj.push([]);link(n,u,1);link(n,v,1);link(n,i,1);joined++;}}
+  // crossings (only between segments of different polylines; bridges/overpasses will also get joined, acceptable for an emergency map)
+  let crossed=0;const seenPair=new Set();
+  for(const [k,arr] of sgrid){if(arr.length<2)continue;for(let a=0;a<arr.length;a++)for(let b=a+1;b<arr.length;b++){const q1=arr[a],q2=arr[b];const [i1,j1]=segs[q1],[i2,j2]=segs[q2];if(i1===i2||i1===j2||j1===i2||j1===j2)continue;const pk=q1<q2?q1+'_'+q2:q2+'_'+q1;if(seenPair.has(pk))continue;seenPair.add(pk);
+      const ax=xs[i1],ay=ys[i1],bx=xs[j1],by=ys[j1],cx0=xs[i2],cy0=ys[i2],dx0=xs[j2],dy0=ys[j2];const d=(bx-ax)*(dy0-cy0)-(by-ay)*(dx0-cx0);if(Math.abs(d)<1e-18)continue;
+      const t=((cx0-ax)*(dy0-cy0)-(cy0-ay)*(dx0-cx0))/d,u=((cx0-ax)*(by-ay)-(cy0-ay)*(bx-ax))/d;if(t<=0.02||t>=0.98||u<=0.02||u>=0.98)continue;
+      const qx=ax+t*(bx-ax),qy=ay+t*(by-ay);const n=xs.length;xs.push(qx);ys.push(qy);adj.push([]);link(n,i1,1);link(n,j1,1);link(n,i2,1);link(n,j2,1);crossed++;}}
+  // 4) islands: any small disconnected group gets one link to the nearest outside node (so nothing on the map is unreachable)
+  {const n0=xs.length;const comp=new Int32Array(n0).fill(-1);let c=0;const members=[];for(let r=0;r<n0;r++){if(comp[r]>=0)continue;const st=[r];comp[r]=c;const mem=[];while(st.length){const u=st.pop();mem.push(u);const a=adj[u];for(let i=0;i<a.length;i+=3){const v=a[i];if(comp[v]<0){comp[v]=c;st.push(v);}}}members.push(mem);c++;}
+   let big=0;for(let i=1;i<members.length;i++)if(members[i].length>members[big].length)big=i;
+   const gs2=300/mpx0;const g2=new Map();for(let i=0;i<n0;i++){const k=Math.floor(xs[i]/gs2)+','+Math.floor(ys[i]/gs2);(g2.get(k)||g2.set(k,[]).get(k)).push(i);}
+   let bridged=0;for(let ci=0;ci<members.length;ci++){if(ci===big)continue;const mem=members[ci];if(mem.every(u=>u>=nDetail))continue;let best=-1,bd=(1500/mpx0)**2,bu=-1;for(const u of mem){const cx0=Math.floor(xs[u]/gs2),cy0=Math.floor(ys[u]/gs2);for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const arr=g2.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const j of arr){if(comp[j]!==big)continue;const d=(xs[j]-xs[u])**2+(ys[j]-ys[u])**2;if(d<bd){bd=d;best=j;bu=u;}}}}
+     if(best>=0){link(bu,best,2.5);bridged++;}}
+   window.__RTB=bridged;}
+  RG=packGraph(xs,ys,adj);
+  indexGraph();saveGraphCache();
+  console.log('route graph',xs.length,'nodes, joined',joined,'dead ends, crossed',crossed,'in',Date.now()-t0,'ms');}
+function nearNode(x,y,maxM){const gs=RG.gs,r=Math.ceil((maxM/m2px())/gs);let best=-1,bd=1e18;const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);
+  for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const d=(RG.xs[i]-x)**2+(RG.ys[i]-y)**2;if(d<bd){bd=d;best=i;}}}
+  return Math.sqrt(bd)*m2px()<=maxM?best:-1;}
+function shieldAt(x,y){if(!RG.sh){RG.sh=(V.rf||[]).map(r=>[lon2x(r[1],0),lat2y(r[2],0),r[0]]);}let best='',bd=(2500/m2px())**2;for(const [lx,ly,nm] of RG.sh){const d=(lx-x)**2+(ly-y)**2;if(d<bd){bd=d;best=nm;}}return best;}
+function nameAt(x,y){const ls=RG.ls;let best='',bd=(120/m2px())**2;const cx0=Math.floor(x/ls),cy0=Math.floor(y/ls);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const arr=RG.lgrid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const l=RG.lab[i];const d=(l[0]-x)**2+(l[1]-y)**2;if(d<bd){bd=d;best=l[2];}}}return best;}
+// binary heap
+function Heap(){this.a=[];}Heap.prototype.push=function(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p;}};
+Heap.prototype.pop=function(){const a=this.a;const top=a[0];const last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m;}}return top;};
+function astar(s,t,walk){const {n,off,to,cost,kind,xs,ys}=RG;const g=new Float64Array(n).fill(Infinity);const prev=new Int32Array(n).fill(-1);const pk=new Uint8Array(n);const closed=new Uint8Array(n);const h=new Heap();g[s]=0;h.push(0,s);const tx=xs[t],ty=ys[t];let it=0;
+  while(h.a.length){const [,u]=h.pop();if(closed[u])continue;closed[u]=1;if(u===t)break;if(++it>2000000)return null;
+    for(let e=off[u];e<off[u+1];e++){const v=to[e];if(closed[v])continue;let c=cost[e];const kd=kind[e];if(walk){if(kd===0)c*=5;if(kd>=3)c/=2.5;}else{if(kd===4)c*=6;}
+      const ng=g[u]+c;if(ng<g[v]){g[v]=ng;prev[v]=u;pk[v]=kd;h.push(ng+0.6*Math.hypot(xs[v]-tx,ys[v]-ty),v);}}}
+  if(g[t]===Infinity)return null;const path=[];let u=t;while(u!==-1){path.push(u);u=prev[u];}path.reverse();return {path,kinds:path.map(i=>KN[pk[i]])};}
+function brgXY(ax,ay,bx,by){return (Math.atan2(bx-ax,-(by-ay))*180/Math.PI+360)%360;}
+function cmp8(b){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];}
+function makeSteps(path,kinds){const xs=RG.xs,ys=RG.ys;const mpx=m2px();const n=path.length;
+  // per-node road name (sampled), carried forward
+  const nm=new Array(n);for(let k=0;k<n;k++){nm[k]=(kinds[k]==='highway'||(k+1<n&&kinds[k+1]==='highway'))?shieldAt(xs[path[k]],ys[path[k]]):nameAt(xs[path[k]],ys[path[k]]);}for(let k=1;k<n;k++)if(!nm[k])nm[k]=nm[k-1];for(let k=n-2;k>=0;k--)if(!nm[k])nm[k]=nm[k+1];
+  // smooth: a name that appears for only one node between two equal names is noise
+  for(let k=1;k<n-1;k++)if(nm[k-1]===nm[k+1]&&nm[k]!==nm[k-1])nm[k]=nm[k-1];
+  const seg=k=>Math.hypot(xs[path[k]]-xs[path[k-1]],ys[path[k]]-ys[path[k-1]])*mpx;
+  const brg=k=>brgXY(xs[path[k-1]],ys[path[k-1]],xs[path[k]],ys[path[k]]);
+  // heading over a window (ignore <25 m wiggles): bearing from node k-? to k and k to k+?
+  const bAt=(k,dir)=>{let a=k,d=0;while(d<30){const nk=a+dir;if(nk<0||nk>=n)break;d+=Math.abs(seg(dir>0?nk:a));a=nk;}return dir>0?brgXY(xs[path[k]],ys[path[k]],xs[path[a]],ys[path[a]]):brgXY(xs[path[a]],ys[path[a]],xs[path[k]],ys[path[k]]);};
+  const turns=[];let cur=nm[0]||'';
+  for(let k=1;k<n-1;k++){const b1=bAt(k,-1),b2=bAt(k,1);let dv=((b2-b1+540)%360)-180;const ad=Math.abs(dv);const nn=nm[k+1]||'';
+    const change=nn&&nn!==cur;if((change&&ad>=20)||(!change&&ad>=70)||(!nn&&ad>=45)){turns.push({k,dv,name:nn,kind:kinds[k+1]});if(nn)cur=nn;}else if(change&&!turns.length){cur=nn;}}
+  // drop turns closer than 25 m to the previous one (zig-zag at a junction): keep the bigger
+  const T=[];for(const t of turns){if(T.length){const p=T[T.length-1];let d=0;for(let k=p.k+1;k<=t.k;k++)d+=seg(k);if(d<40){if(Math.abs(t.dv)>Math.abs(p.dv))T[T.length-1]=t;continue;}if(t.name&&t.name===p.name&&Math.abs(t.dv)<100)continue;}T.push(t);}
+  const steps=[{i:0,txt:'Head '+cmp8(bAt(0,1))+(nm[0]?' on '+nm[0]:''),dist:0}];let lastName=nm[0]||'';
+  for(const t of T){const dir=t.dv>0?'right':'left';const ad=Math.abs(t.dv);const how=ad>=130?'Make a sharp '+dir:ad>=45?'Turn '+dir:'Bear '+dir;
+    steps.push({i:t.k,txt:how+(t.name&&t.name!==(steps.length?lastName:nm[0])?' onto '+t.name:'')+(t.kind==='dirt'?' (dirt road)':t.kind==='trail'?' (trail)':''),dist:0});if(t.name)lastName=t.name;}
+  steps.push({i:n-1,txt:'Arrive',dist:0});
+  let total=0;for(let k=1;k<n;k++)total+=seg(k);
+  for(let s=0;s<steps.length-1;s++){let d=0;for(let k=steps[s].i+1;k<=steps[s+1].i;k++)d+=seg(k);steps[s].dist=d;}
+  return {steps,total};}
+function fmtDist(m){const ft=m*3.28084;if(ft<1000)return Math.round(ft/50)*50+' ft';const mi=m/1609.34;return (mi<10?mi.toFixed(1):Math.round(mi))+' mi';}
+function routeTo(la,lo,name,walk){if(!ME){gpsMsg('📡 Getting your GPS location first…','wait');return waitFix(90000).then(m=>{if(!m){gpsMsg('Could not get a GPS fix yet. Go outside and try again.','bad');return;}routeTo(la,lo,name,walk);});}
+  if(RG&&window.__graphDirty){RG=null;}window.__graphDirty=false;
+  if(!RG){gpsMsg('Preparing roads for directions… (first time only)','wait');return (async()=>{if(!(await loadGraphCache())){await new Promise(r=>setTimeout(r,30));buildGraph();}gs.style.display='none';routeTo(la,lo,name,walk);})();}
+  const sx=lon2x(ME.lo,0),sy=lat2y(ME.la,0),tx=lon2x(lo,0),ty=lat2y(la,0);
+  const s=nearNode(sx,sy,800),t=nearNode(tx,ty,800);
+  if(s<0){openPop('<h3>No road near you</h3><p class="lead">No road on this map within half a mile of your location.</p><button class="pri" id="rok">OK</button>');document.getElementById('rok').onclick=()=>pop.style.display='none';return;}
+  if(t<0){openPop('<h3>No road near there</h3><p class="lead">No road on this map within half a mile of that place.</p><button class="pri" id="rok">OK</button>');document.getElementById('rok').onclick=()=>pop.style.display='none';return;}
+  const r=astar(s,t,walk);
+  if(!r){openPop('<h3>No route found</h3><p class="lead">The roads on this map do not connect those two points.</p><button class="pri" id="rok">OK</button>');document.getElementById('rok').onclick=()=>pop.style.display='none';return;}
+  const pts=r.path.map(i=>[RG.xs[i],RG.ys[i]]);const {steps,total}=makeSteps(r.path,r.kinds);
+  ROUTE={pts,steps,m:total,mi:total/1609.34,dest:{la,lo,name},walk,start:[sx,sy]};GUIDE_STEP=0;GUIDE_OFF=0;GUIDE_ON=false;GUIDE_ON=false;
+  document.getElementById('pop').style.display='none';sel=null;showGuide();GUIDE=true;window.GUIDING=true;follow=true;gpsHid=true;if(wid==null)startGPS();
+  fitRoute();draw();}
+function fitRoute(){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const [x,y] of ROUTE.pts){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  const pad=1.25;let zz=Math.log2(Math.min((W/pad)/(x1-x0+1e-9),((H-330)/pad)/(y1-y0+1e-9)));zz=Math.max(9,Math.min(16,zz));z=zz;cxp=(x0+x1)/2*2**z;cyp=(y0+y1)/2*2**z-60;}
+// drawing hook called from render(): draw route under icons
+window.ROUTEDRAW=function(cx,zz,ox,oy){if(!ROUTE)return;const s=2**zz;cx.save();cx.lineCap='round';cx.lineJoin='round';
+  for(const [w,c] of [[9,'rgba(255,255,255,.9)'],[5,'#1a73e8']]){cx.beginPath();cx.lineWidth=w;cx.strokeStyle=c;const p=ROUTE.pts;cx.moveTo(p[0][0]*s-ox,p[0][1]*s-oy);for(let i=1;i<p.length;i++)cx.lineTo(p[i][0]*s-ox,p[i][1]*s-oy);cx.stroke();}
+  const d=ROUTE.pts[ROUTE.pts.length-1];cx.beginPath();cx.arc(d[0]*s-ox,d[1]*s-oy,9,0,7);cx.fillStyle='#d93025';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();cx.restore();};
+// guidance UI
+function showGuide(){let g=document.getElementById('guide');if(!g){g=document.createElement('div');g.id='guide';g.innerHTML='<div class="garrow"></div><div class="gtxt"><div class="gnext"></div><div class="gdist"></div></div><button class="gx" aria-label="Stop directions">×</button><div class="gfoot"><span class="gto"></span><span class="gtot"></span></div>';document.body.appendChild(g);g.querySelector('.gx').onclick=stopGuide;}
+  g.style.display='block';updateGuide();}
+function stopGuide(){ROUTE=null;GUIDE=false;window.GUIDING=false;const g=document.getElementById('guide');if(g)g.style.display='none';gpsHid=false;draw();}
+const ARROWS={'Turn right':'↱','Turn left':'↰','Bear right':'↗','Bear left':'↖','Make a sharp right':'↪','Make a sharp left':'↩','Head':'↑','Arrive':'🏁'};
+function arrowFor(t){for(const k in ARROWS)if(t.startsWith(k))return ARROWS[k];return '↑';}
+function updateGuide(){if(!ROUTE)return;const g=document.getElementById('guide');if(!g)return;const st=ROUTE.steps;const mpx=m2px();
+  let remain=0,toNext=0;
+  if(ME){const mx=lon2x(ME.lo,0),my=lat2y(ME.la,0);
+    // nearest point on route ahead of current step
+    let bi=Math.max(0,st[GUIDE_STEP].i-2),bd=1e18;const from=Math.max(0,st[GUIDE_STEP].i-5),to=Math.min(ROUTE.pts.length-1,st[Math.min(GUIDE_STEP+1,st.length-1)].i+5);
+    for(let k=from;k<=to;k++){const d=(ROUTE.pts[k][0]-mx)**2+(ROUTE.pts[k][1]-my)**2;if(d<bd){bd=d;bi=k;}}
+    const offM=Math.sqrt(bd)*mpx;
+    while(GUIDE_STEP<st.length-1&&bi>=st[GUIDE_STEP+1].i-1)GUIDE_STEP++;
+    // distance to next turn along route
+    const nxt=st[Math.min(GUIDE_STEP+1,st.length-1)].i;toNext=Math.hypot(ROUTE.pts[bi][0]-mx,ROUTE.pts[bi][1]-my)*mpx;for(let k=bi+1;k<=nxt;k++)toNext+=Math.hypot(ROUTE.pts[k][0]-ROUTE.pts[k-1][0],ROUTE.pts[k][1]-ROUTE.pts[k-1][1])*mpx;
+    remain=toNext;for(let k=nxt+1;k<ROUTE.pts.length;k++)remain+=Math.hypot(ROUTE.pts[k][0]-ROUTE.pts[k-1][0],ROUTE.pts[k][1]-ROUTE.pts[k-1][1])*mpx;
+    if(GUIDE_STEP>=st.length-1||(remain<40&&dm(ME.la,ME.lo,ROUTE.dest.la,ROUTE.dest.lo)*1609<60)){g.querySelector('.garrow').textContent='🏁';g.querySelector('.gnext').textContent='You have arrived';g.querySelector('.gdist').textContent=ROUTE.dest.name||'';g.querySelector('.gto').textContent='';g.querySelector('.gtot').textContent='';return;}
+    // off route: recalc (not more than every 8 s, and only once GPS is decent)
+    if(offM<40)GUIDE_ON=true;if(GUIDE_ON&&offM>(ME.acc||0)+60&&Date.now()-GUIDE_OFF>8000&&ME.acc<80){GUIDE_OFF=Date.now();g.querySelector('.gnext').textContent='Finding a new route…';const d=ROUTE.dest,w=ROUTE.walk;setTimeout(()=>{routeTo(d.la,d.lo,d.name,w);},50);return;}
+  }else{remain=ROUTE.m;toNext=st[0].dist;}
+  const nx=st[Math.min(GUIDE_STEP+1,st.length-1)];
+  g.querySelector('.garrow').textContent=arrowFor(nx.txt);g.querySelector('.gnext').textContent=nx.txt;g.querySelector('.gdist').textContent=ME?'in '+fmtDist(toNext):fmtDist(toNext);
+  const mph=ROUTE.walk?3:(remain>8000?35:22);const mins=Math.round(remain/1609.34/mph*60);
+  g.querySelector('.gto').textContent=(ROUTE.dest.name||'Destination');g.querySelector('.gtot').textContent=fmtDist(remain)+' · about '+(mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min');}
+// hook GPS updates
+document.addEventListener('gpsfix',()=>{if(ROUTE)updateGuide();});
+// Directions buttons in the POI popup + for any tapped spot
+window.ROUTEBTN=function(p){return '<div class="dirrow"><button class="pri dirbtn" data-la="'+p.lat+'" data-lo="'+p.lon+'" data-n="'+esc(p.name||'')+'">Directions</button></div>';};
+document.addEventListener('click',e=>{const b=e.target.closest('.dirbtn');if(!b)return;e.preventDefault();routeTo(+b.dataset.la,+b.dataset.lo,b.dataset.n,b.classList.contains('walk'));},true);
+window.__RT={get RG(){return RG;},get ROUTE(){return ROUTE;},buildGraph,routeTo,stopGuide};
+window.__RT.dbg=function(){const G=RG||(buildGraph(),RG);const sx=lon2x(-117.1484,0),sy=lat2y(33.4936,0),tx=lon2x(-117.10617,0),ty=lat2y(33.48108,0);const s=nearNode(sx,sy,800),t=nearNode(tx,ty,800);
+  const comp=(root)=>{const seen=new Set([root]);const st=[root];while(st.length){const u=st.pop();for(let e=G.off[u];e<G.off[u+1];e++){const v=G.to[e];if(!seen.has(v)){seen.add(v);st.push(v);}}}return seen.size;};
+  let deg=[0,0,0,0,0];for(let i=0;i<G.n;i++){deg[Math.min(4,G.off[i+1]-G.off[i])]++;}return {s,t,compS:comp(s),compT:comp(t),n:G.n,deg,mpx:m2px(),gsM:G.gs*m2px()};};
+window.__RT.ll=()=>ROUTE.pts.map(([x,y])=>[y2lat(y,0),x2lon(x,0)]);
+window.__RT.comps=function(){const G=RG||(buildGraph(),RG);const seen=new Int32Array(G.n).fill(-1);let c=0;const sizes=[];for(let r=0;r<G.n;r++){if(seen[r]>=0)continue;const st=[r];seen[r]=c;let sz=0;while(st.length){const u=st.pop();sz++;for(let e=G.off[u];e<G.off[u+1];e++){const v=G.to[e];if(seen[v]<0){seen[v]=c;st.push(v);}}}sizes.push(sz);c++;}
+  sizes.sort((a,b)=>b-a);const t=nearNode(lon2x(-117.18,0),lat2y(33.5236,0),800);return {comps:c,top:sizes.slice(0,8),tComp:seen[t],tSize:sizes[0]===G.n?0:(()=>{let n=0;for(let i=0;i<G.n;i++)if(seen[i]===seen[t])n++;return n;})(),tNode:t,tDeg:G.off[t+1]-G.off[t]};};
+window.__RT.island=function(la,lo){const G=RG;const t=nearNode(lon2x(lo,0),lat2y(la,0),800);const seen=new Set([t]);const st=[t];while(st.length){const u=st.pop();for(let e=G.off[u];e<G.off[u+1];e++){const v=G.to[e];if(!seen.has(v)){seen.add(v);st.push(v);}}}
+  // nearest node NOT in island, and distance
+  let best=-1,bd=1e18,bi=-1;for(const u of seen){const gs=G.gs,cx0=Math.floor(G.xs[u]/gs),cy0=Math.floor(G.ys[u]/gs);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const arr=G.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const j of arr){if(seen.has(j))continue;const d=(G.xs[j]-G.xs[u])**2+(G.ys[j]-G.ys[u])**2;if(d<bd){bd=d;best=j;bi=u;}}}}
+  return {size:seen.size,gapM:Math.sqrt(bd)*m2px(),at:[y2lat(G.ys[bi],0).toFixed(5),x2lon(G.xs[bi],0).toFixed(5)],other:[y2lat(G.ys[best],0).toFixed(5),x2lon(G.xs[best],0).toFixed(5)],degs:[...seen].slice(0,40).map(u=>G.off[u+1]-G.off[u])};};
+window.__RT.test=async function(la1,lo1,la2,lo2){if(!RG){if(!(await loadGraphCache()))buildGraph();}const s=nearNode(lon2x(lo1,0),lat2y(la1,0),800),t=nearNode(lon2x(lo2,0),lat2y(la2,0),800);
+  const r=astar(s,t,false);if(!r)return null;const mpx=m2px();let d=0;const kinds={};for(let k=1;k<r.path.length;k++){d+=Math.hypot(RG.xs[r.path[k]]-RG.xs[r.path[k-1]],RG.ys[r.path[k]]-RG.ys[r.path[k-1]])*mpx;kinds[r.kinds[k]]=(kinds[r.kinds[k]]||0)+1;}
+  return {mi:(d/1609).toFixed(2),n:r.path.length,kinds,ll:r.path.map(i=>[+y2lat(RG.ys[i],0).toFixed(4),+x2lon(RG.xs[i],0).toFixed(4)])};};
+window.__RT.kinds=async function(){if(!RG){if(!(await loadGraphCache()))buildGraph();}const c=[0,0,0,0,0];for(let e=0;e<RG.kind.length;e++)c[RG.kind[e]]++;return {c,key:graphKey(),rt:(D0.rt||[]).length,rp:(D0.rp||[]).length};};
+window.__RT.named=async function(la1,lo1,la2,lo2,walk){if(!RG){if(!(await loadGraphCache()))buildGraph();}const s=nearNode(lon2x(lo1,0),lat2y(la1,0),800),t=nearNode(lon2x(lo2,0),lat2y(la2,0),800);const r=astar(s,t,!!walk);if(!r)return null;const {steps,total}=makeSteps(r.path,r.kinds);return {mi:(total/1609).toFixed(2),steps:steps.map(x=>x.txt+' '+Math.round(x.dist)+'m')};};
+window.__RT.near=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);const out=[];const gs=RG.gs,r=Math.ceil((m/m2px())/gs);const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<m){const ks=[];for(let e=RG.off[i];e<RG.off[i+1];e++)ks.push(KN[RG.kind[e]][0]);out.push([Math.round(d),ks.join(''),nameAt(RG.xs[i],RG.ys[i])]);}}}return out.sort((a,b)=>a[0]-b[0]).slice(0,25);};
+
+// prepare the road network in the background on first launch so Directions is instant later
+setTimeout(async()=>{try{if(RG)return;if(await loadGraphCache())return;const run=()=>{try{if(!RG)buildGraph();}catch(e){}};if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:20000});else setTimeout(run,4000);}catch(e){}},6000);
+window.__RT.fw=async function(){if(!RG){if(!(await loadGraphCache()))buildGraph();}let hw=0,linked=0;for(let i=0;i<RG.n;i++){let isH=false,other=false;for(let e=RG.off[i];e<RG.off[i+1];e++){if(RG.kind[e]===0)isH=true;else other=true;}if(isH){hw++;if(other)linked++;}}return {hw,linked};};
+window.__RT.deg=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);const out=[];const gs=RG.gs,r=Math.ceil((m/m2px())/gs);const cx0=Math.floor(x/gs),cy0=Math.floor(y/gs);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const arr=RG.grid.get((cx0+a)+','+(cy0+b));if(!arr)continue;for(const i of arr){const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<m){const ks=[];for(let e=RG.off[i];e<RG.off[i+1];e++)ks.push(KN[RG.kind[e]][0]+Math.round(RG.cost[e]*m2px()));out.push([Math.round(d),ks.join(' ')]);}}}return out.sort((a,b)=>a[0]-b[0]).slice(0,30);};
+window.__RT.hwnear=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);let best=1e9,bk=-1;for(let i=0;i<RG.n;i++){let h=false;for(let e=RG.off[i];e<RG.off[i+1];e++)if(RG.kind[e]<=1)h=true;if(!h)continue;const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<best){best=d;bk=i;}}return {nearestBigRoadM:Math.round(best),key:graphKey(),cached:!!RG.fromCache};};
+
+const APPV=87;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
