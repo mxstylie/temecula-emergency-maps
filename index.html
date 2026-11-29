@@ -294,7 +294,7 @@ body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 85 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 86 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -1118,23 +1118,2226 @@ function setSat(on){SATON=window.SATON=on;try{localStorage.setItem('sat',on?'1':
   pop.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{const a=SAREAS.find(q=>q.id===b.dataset.sdel);if(!a)return;if(!confirm('Delete the saved satellite photos for "'+a.name+'"?'))return;await deleteSat(a.id);mapsSheet();});};}
 
 // ---------- non-emergency numbers for police & fire stations ----------
-const NE=[{"agency":"Temecula Police (Riverside County Sheriff)","kind":"police","match":["temecula police","southwest station","sheriff southwest","temecula sheriff","county sheriff southwest","sheriff southwest station"],"area":["temecula"],"number":"(951) 696-4357","type":"24/7 dispatch"},{"agency":"Murrieta Police Department","kind":"police","match":["murrieta police"],"area":["murrieta"],"number":"(951) 696-3615","type":"24/7 dispatch"},{"agency":"Menifee Police Department","kind":"police","match":["menifee police"],"area":["menifee"],"number":"(951) 677-4964","type":"24/7 dispatch"},{"agency":"Lake Elsinore / Wildomar Police (Sheriff)","kind":"police","match":["lake elsinore station","lake elsinore police","lake elsinore sheriff","wildomar police"],"area":["lake elsinore","wildomar"],"number":"(951) 776-1099","type":"24/7 dispatch"},{"agency":"Canyon Lake / Perris Police (Sheriff, Perris Station)","kind":"police","match":["canyon lake police","perris station","perris police","perris sheriff"],"area":["canyon lake","perris"],"number":"(951) 210-1000","type":"business"},{"agency":"Riverside County Sheriff - Hemet Station","kind":"police","match":["hemet station","sheriff hemet","hemet sheriff","hemet east sheriff"],"area":[],"number":"(951) 791-3400","type":"business"},{"agency":"San Jacinto Police (Sheriff)","kind":"police","match":["san jacinto police","san jacinto station","san jacinto sheriff"],"area":["san jacinto"],"number":"(951) 776-1099","type":"24/7 dispatch"},{"agency":"Moreno Valley Police (Sheriff)","kind":"police","match":["moreno valley police","moreno valley station","moreno valley sheriff"],"area":["moreno valley"],"number":"(951) 247-8700","type":"24/7 dispatch"},{"agency":"Jurupa Valley Police (Sheriff)","kind":"police","match":["jurupa valley station","jurupa valley police","jurupa sheriff"],"area":["jurupa valley"],"number":"(951) 776-1099","type":"24/7 dispatch"},{"agency":"Eastvale Police (Sheriff)","kind":"police","match":["eastvale police","eastvale sheriff"],"area":["eastvale"],"number":"(951) 776-1099","type":"24/7 dispatch"},{"agency":"Hemet Police Department","kind":"police","match":["hemet police"],"area":["hemet"],"number":"(951) 765-2400","type":"24/7 dispatch"},{"agency":"Riverside Police Department","kind":"police","match":["riverside police"],"area":["riverside"],"number":"(951) 354-2007","type":"24/7 dispatch"},{"agency":"Corona Police Department","kind":"police","match":["corona police"],"area":["corona"],"number":"(951) 736-2330","type":"24/7 dispatch"},{"agency":"Beaumont Police Department","kind":"police","match":["beaumont police"],"area":["beaumont"],"number":"(951) 769-8500","type":"business"},{"agency":"Banning Police Department","kind":"police","match":["banning police"],"area":["banning"],"number":"(951) 922-3170","type":"24/7 dispatch"},{"agency":"Riverside County Sheriff","kind":"police","match":["riverside county sheriff","rcsd"],"area":[],"number":"(951) 776-1099","type":"24/7 dispatch"},{"agency":"CHP Temecula Area","kind":"police","match":["chp temecula","highway patrol temecula"],"area":[],"number":"(951) 466-4300","type":"business"},{"agency":"California Highway Patrol","kind":"police","match":["california highway patrol","chp"],"area":[],"number":"(800) 835-5247","type":"24/7 dispatch"},{"agency":"Palm Springs Police Department","kind":"police","match":["palm springs police"],"area":["palm springs"],"number":"(760) 327-1441","type":"24/7 dispatch"},{"agency":"Cathedral City Police Department","kind":"police","match":["cathedral city police"],"area":["cathedral city"],"number":"(760) 770-0300","type":"24/7 dispatch"},{"agency":"Desert Hot Springs Police Department","kind":"police","match":["desert hot springs police"],"area":["desert hot springs"],"number":"(760) 329-2904","type":"24/7 dispatch"},{"agency":"Indio Police Department","kind":"police","match":["indio police"],"area":["indio"],"number":"(760) 391-4051","type":"24/7 dispatch"},{"agency":"Los Angeles Police Department","kind":"police","match":["los angeles police","lapd"],"area":["los angeles"],"number":"(877) 275-5273","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Altadena Station","kind":"police","match":["altadena sheriff","altadena station"],"area":["altadena"],"number":"(626) 798-1131","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Avalon Station","kind":"police","match":["avalon sheriff","avalon station"],"area":["avalon"],"number":"(310) 510-0174","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Carson Station","kind":"police","match":["carson sheriff","carson station"],"area":["carson"],"number":"(310) 830-1123","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Century Station","kind":"police","match":["century sheriff","century station"],"area":["lynwood"],"number":"(323) 568-4800","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Cerritos Station","kind":"police","match":["cerritos sheriff","cerritos station"],"area":["cerritos"],"number":"(562) 860-0044","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Compton Station","kind":"police","match":["compton sheriff","compton station"],"area":["compton"],"number":"(310) 605-6500","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Crescenta Valley Station","kind":"police","match":["crescenta valley sheriff","crescenta valley station"],"area":["la crescenta","la canada flintridge"],"number":"(818) 248-3464","type":"24/7 dispatch"},{"agency":"LA County Sheriff - East LA Station","kind":"police","match":["east los angeles sheriff","east la sheriff","east los angeles station"],"area":["east los angeles"],"number":"(323) 264-4151","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Industry Station","kind":"police","match":["industry sheriff","industry station"],"area":["industry"],"number":"(626) 330-3322","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Lakewood Station","kind":"police","match":["lakewood sheriff","lakewood station"],"area":["lakewood"],"number":"(562) 623-3500","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Lancaster Station","kind":"police","match":["lancaster sheriff","lancaster station"],"area":["lancaster"],"number":"(661) 948-8466","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Lomita Station","kind":"police","match":["lomita sheriff","lomita station"],"area":["lomita"],"number":"(310) 539-1661","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Malibu/Lost Hills Station","kind":"police","match":["malibu/lost hills","lost hills sheriff","malibu sheriff"],"area":["malibu","calabasas","agoura hills"],"number":"(818) 878-1808","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Marina del Rey Station","kind":"police","match":["marina del rey sheriff","marina del rey station"],"area":["marina del rey"],"number":"(310) 482-6000","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Norwalk Station","kind":"police","match":["norwalk sheriff","norwalk station"],"area":["norwalk"],"number":"(562) 863-8711","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Palmdale Station","kind":"police","match":["palmdale sheriff","palmdale station"],"area":["palmdale"],"number":"(661) 272-2400","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Pico Rivera Station","kind":"police","match":["pico rivera sheriff","pico rivera station"],"area":["pico rivera"],"number":"(562) 949-2421","type":"24/7 dispatch"},{"agency":"LA County Sheriff - San Dimas Station","kind":"police","match":["san dimas sheriff","san dimas station"],"area":["san dimas"],"number":"(909) 450-2700","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Santa Clarita Valley Station","kind":"police","match":["santa clarita valley sheriff","santa clarita sheriff","santa clarita valley station"],"area":["santa clarita"],"number":"(661) 260-4000","type":"24/7 dispatch"},{"agency":"LA County Sheriff - South Los Angeles Station","kind":"police","match":["south los angeles sheriff","south los angeles station"],"area":["south los angeles"],"number":"(323) 820-6700","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Lawndale","kind":"police","match":["lawndale sheriff","lawndale station"],"area":["lawndale"],"number":"(310) 219-2750","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Temple Station","kind":"police","match":["temple sheriff","temple station"],"area":["temple city"],"number":"(626) 285-7171","type":"24/7 dispatch"},{"agency":"LA County Sheriff - Walnut/Diamond Bar Station","kind":"police","match":["walnut/diamond bar","walnut sheriff","diamond bar sheriff"],"area":["walnut","diamond bar"],"number":"(909) 595-2264","type":"24/7 dispatch"},{"agency":"LA County Sheriff - West Hollywood Station","kind":"police","match":["west hollywood sheriff","west hollywood station"],"area":["west hollywood"],"number":"(310) 855-8850","type":"24/7 dispatch"},{"agency":"Long Beach Police Department","kind":"police","match":["long beach police","lbpd"],"area":["long beach"],"number":"(562) 435-6711","type":"24/7 dispatch"},{"agency":"Pasadena Police Department","kind":"police","match":["pasadena police"],"area":["pasadena"],"number":"(626) 744-4241","type":"24/7 dispatch"},{"agency":"Glendale Police Department","kind":"police","match":["glendale police"],"area":["glendale"],"number":"(818) 548-4911","type":"24/7 dispatch"},{"agency":"Burbank Police Department","kind":"police","match":["burbank police"],"area":["burbank"],"number":"(818) 238-3000","type":"24/7 dispatch"},{"agency":"Santa Monica Police Department","kind":"police","match":["santa monica police"],"area":["santa monica"],"number":"(310) 458-8491","type":"24/7 dispatch"},{"agency":"Pomona Police Department","kind":"police","match":["pomona police"],"area":["pomona"],"number":"(909) 622-1241","type":"24/7 dispatch"},{"agency":"Torrance Police Department","kind":"police","match":["torrance police"],"area":["torrance"],"number":"(310) 618-5641","type":"24/7 dispatch"},{"agency":"Culver City Police Department","kind":"police","match":["culver city police"],"area":["culver city"],"number":"(310) 837-1221","type":"24/7 dispatch"},{"agency":"Orange County Sheriff (South County)","kind":"police","match":[],"area":["aliso viejo","dana point","laguna hills","laguna niguel","laguna woods","lake forest","mission viejo","rancho santa margarita","san clemente","san juan capistrano"],"number":"(949) 770-6011","type":"24/7 dispatch"},{"agency":"Orange County Sheriff","kind":"police","match":["orange county sheriff","ocsd","oc sheriff","lake forest police"],"area":["stanton","villa park","yorba linda"],"number":"(714) 647-7000","type":"24/7 dispatch"},{"agency":"Anaheim Police Department","kind":"police","match":["anaheim police"],"area":["anaheim"],"number":"(714) 765-1900","type":"24/7 dispatch"},{"agency":"Irvine Police Department","kind":"police","match":["irvine police"],"area":["irvine"],"number":"(949) 724-7200","type":"24/7 dispatch"},{"agency":"Huntington Beach Police Department","kind":"police","match":["huntington beach police","hbpd"],"area":["huntington beach"],"number":"(714) 960-8843","type":"24/7 dispatch"},{"agency":"Costa Mesa Police Department","kind":"police","match":["costa mesa police"],"area":["costa mesa"],"number":"(714) 754-5252","type":"24/7 dispatch"},{"agency":"Newport Beach Police Department","kind":"police","match":["newport beach police","nbpd"],"area":["newport beach"],"number":"(949) 644-3717","type":"24/7 dispatch"},{"agency":"Fullerton Police Department","kind":"police","match":["fullerton police"],"area":["fullerton"],"number":"(714) 738-6800","type":"24/7 dispatch"},{"agency":"Orange Police Department","kind":"police","match":["orange police department","city of orange police"],"area":["orange"],"number":"(714) 744-7444","type":"24/7 dispatch"},{"agency":"Garden Grove Police Department","kind":"police","match":["garden grove police"],"area":["garden grove"],"number":"(714) 741-5704","type":"business"},{"agency":"Laguna Beach Police & Fire Dispatch","kind":"police","match":["laguna beach police"],"area":["laguna beach"],"number":"(949) 497-0701","type":"24/7 dispatch"},{"agency":"San Diego Police Department","kind":"police","match":["san diego police","sdpd"],"area":["san diego"],"number":"(619) 531-2000","type":"24/7 dispatch"},{"agency":"San Diego County Sheriff","kind":"police","match":["san diego county sheriff","sdso","sdsd","julian sheriff","encinitas station"],"area":["encinitas","vista","san marcos","santee","lemon grove","poway","del mar","solana beach","imperial beach","ramona","julian","lakeside","fallbrook","alpine"],"number":"(858) 868-3200","type":"24/7 dispatch"},{"agency":"Escondido Police Department","kind":"police","match":["escondido police"],"area":["escondido"],"number":"(760) 839-4722","type":"24/7 dispatch"},{"agency":"Oceanside Police Department","kind":"police","match":["oceanside police"],"area":["oceanside"],"number":"(760) 435-4900","type":"24/7 dispatch"},{"agency":"Carlsbad Police Department","kind":"police","match":["carlsbad police"],"area":["carlsbad"],"number":"(760) 931-2197","type":"24/7 dispatch"},{"agency":"Chula Vista Police Department","kind":"police","match":["chula vista police"],"area":["chula vista"],"number":"(619) 691-5151","type":"24/7 dispatch"},{"agency":"El Cajon Police Department","kind":"police","match":["el cajon police"],"area":["el cajon"],"number":"(619) 579-3311","type":"24/7 dispatch"},{"agency":"La Mesa Police Department","kind":"police","match":["la mesa police"],"area":["la mesa"],"number":"(619) 667-1400","type":"24/7 dispatch"},{"agency":"Victorville Police (Sheriff)","kind":"police","match":["victorville police","victorville sheriff","victorville station"],"area":["victorville"],"number":"(760) 956-5001","type":"24/7 dispatch"},{"agency":"San Bernardino County Sheriff (Desert)","kind":"police","match":[],"area":["apple valley","hesperia","adelanto","barstow","twentynine palms","yucca valley","big bear lake"],"number":"(760) 956-5001","type":"24/7 dispatch"},{"agency":"Rancho Cucamonga Police (Sheriff)","kind":"police","match":["rancho cucamonga police","rancho cucamonga sheriff","rancho cucamonga station"],"area":["rancho cucamonga"],"number":"(909) 941-1488","type":"24/7 dispatch"},{"agency":"San Bernardino County Sheriff","kind":"police","match":["san bernardino county sheriff","sbsd"],"area":["chino hills","loma linda","grand terrace","highland","yucaipa"],"number":"(909) 387-8313","type":"24/7 dispatch"},{"agency":"San Bernardino Police Department","kind":"police","match":["san bernardino police"],"area":["san bernardino"],"number":"(909) 383-5311","type":"24/7 dispatch"},{"agency":"Fontana Police Department","kind":"police","match":["fontana police"],"area":["fontana"],"number":"(909) 350-7700","type":"24/7 dispatch"},{"agency":"Ontario Police Department","kind":"police","match":["ontario police"],"area":["ontario"],"number":"(909) 395-2001","type":"business"},{"agency":"Redlands Police Department","kind":"police","match":["redlands police"],"area":["redlands"],"number":"(909) 798-7681","type":"24/7 dispatch"},{"agency":"Chino Police Department","kind":"police","match":["chino police"],"area":["chino"],"number":"(909) 628-1234","type":"24/7 dispatch"},{"agency":"Upland Police Department","kind":"police","match":["upland police"],"area":["upland"],"number":"(909) 946-7624","type":"24/7 dispatch"},{"agency":"Ventura County Sheriff","kind":"police","match":["ventura county sheriff","vcso"],"area":["moorpark","thousand oaks","camarillo","fillmore","ojai"],"number":"(805) 654-9511","type":"24/7 dispatch"},{"agency":"Simi Valley Police Department","kind":"police","match":["simi valley police"],"area":["simi valley"],"number":"(805) 583-6950","type":"business"},{"agency":"Oxnard Police Department","kind":"police","match":["oxnard police"],"area":["oxnard"],"number":"(805) 385-7740","type":"24/7 dispatch"},{"agency":"Murrieta Fire & Rescue","kind":"fire","match":["murrieta fire"],"area":["murrieta"],"number":"(951) 696-3615","type":"24/7 dispatch"},{"agency":"Wildomar Fire (Riverside County Fire)","kind":"fire","match":["wildomar fire"],"area":["wildomar"],"number":"(951) 940-6949","type":"24/7 dispatch"},{"agency":"Riverside Fire Department","kind":"fire","match":["riverside fire department","riverside fire station","riverside city fire"],"area":["riverside"],"number":"(951) 354-2007","type":"24/7 dispatch"},{"agency":"Corona Fire Department","kind":"fire","match":["corona fire"],"area":["corona"],"number":"(951) 736-2222","type":"24/7 dispatch"},{"agency":"Hemet Fire Department","kind":"fire","match":["hemet fire"],"area":["hemet"],"number":"(951) 765-2450","type":"business"},{"agency":"Pechanga Fire Department","kind":"fire","match":["pechanga fire"],"area":[],"number":"(951) 770-6045","type":"business"},{"agency":"Riverside County Fire / CAL FIRE","kind":"fire","match":["riverside county fire","rvcfire"],"area":["temecula","menifee","lake elsinore","canyon lake","perris","moreno valley","jurupa valley","eastvale","san jacinto"],"number":"(951) 657-2161","type":"24/7 dispatch"},{"agency":"Palm Springs Fire Department","kind":"fire","match":["palm springs fire"],"area":["palm springs"],"number":"(760) 323-8181","type":"business"},{"agency":"Cathedral City Fire Department","kind":"fire","match":["cathedral city fire"],"area":["cathedral city"],"number":"(760) 770-8200","type":"business"},{"agency":"Los Angeles Fire Department","kind":"fire","match":["los angeles fire department","lafd","los angeles city fire"],"area":["los angeles"],"number":"(213) 978-3800","type":"business"},{"agency":"Los Angeles County Fire Department","kind":"fire","match":["los angeles county fire","lacofd","la county fire"],"area":["agoura hills","artesia","azusa","baldwin park","bell","bellflower","bell gardens","bradbury","calabasas","carson","cerritos","claremont","commerce","covina","cudahy","diamond bar","duarte","el monte","gardena","glendora","hawaiian gardens","hawthorne","hermosa beach","hidden hills","huntington park","industry","irwindale","inglewood","la canada flintridge","la habra","lakewood","lancaster","la mirada","la puente","lawndale","lomita","lynwood","malibu","maywood","norwalk","palmdale","palos verdes estates","paramount","pico rivera","pomona","rancho palos verdes","rolling hills","rolling hills estates","rosemead","san dimas","santa clarita","signal hill","south el monte","south gate","temple city","vernon","walnut","west hollywood","westlake village","whittier"],"number":"(323) 881-2411","type":"business"},{"agency":"Orange County Fire Authority","kind":"fire","match":["orange county fire authority","ocfa"],"area":["buena park","cypress","la palma","los alamitos","seal beach","stanton","westminster","yorba linda","irvine","tustin","villa park","aliso viejo","dana point","laguna hills","laguna niguel","laguna woods","lake forest","mission viejo","rancho santa margarita","san clemente","san juan capistrano","santa ana","garden grove"],"number":"(714) 573-6000","type":"business"},{"agency":"Long Beach Fire Department","kind":"fire","match":["long beach fire","lbfd","lb fire"],"area":["long beach"],"number":"(562) 570-9400","type":"business"},{"agency":"Anaheim Fire & Rescue","kind":"fire","match":["anaheim fire"],"area":["anaheim"],"number":"(714) 765-4000","type":"business"},{"agency":"Glendale Fire Department","kind":"fire","match":["glendale fire"],"area":["glendale"],"number":"(818) 956-4800","type":"business"},{"agency":"Pasadena Fire Department","kind":"fire","match":["pasadena fire"],"area":["pasadena"],"number":"(626) 744-4655","type":"business"},{"agency":"Burbank Fire Department","kind":"fire","match":["burbank fire"],"area":["burbank"],"number":"(818) 238-3473","type":"business"},{"agency":"Fullerton Fire Department","kind":"fire","match":["fullerton fire"],"area":["fullerton"],"number":"(714) 738-6500","type":"business"},{"agency":"Orange Fire Department","kind":"fire","match":["orange fire department","city of orange fire","orange city fire"],"area":["orange"],"number":"(714) 633-1313","type":"24/7 dispatch"},{"agency":"Costa Mesa Fire & Rescue","kind":"fire","match":["costa mesa fire"],"area":["costa mesa"],"number":"(714) 754-5106","type":"business"},{"agency":"Laguna Beach Fire Department","kind":"fire","match":["laguna beach fire"],"area":["laguna beach"],"number":"(949) 497-0701","type":"24/7 dispatch"},{"agency":"Huntington Beach Fire Department","kind":"fire","match":["huntington beach fire","hbfd"],"area":["huntington beach"],"number":"(714) 536-5411","type":"business"},{"agency":"Santa Monica Fire Department","kind":"fire","match":["santa monica fire"],"area":["santa monica"],"number":"(310) 458-8660","type":"24/7 dispatch"},{"agency":"Torrance Fire Department","kind":"fire","match":["torrance fire"],"area":["torrance"],"number":"(310) 781-7042","type":"24/7 dispatch"},{"agency":"Compton Fire Department","kind":"fire","match":["compton fire"],"area":["compton"],"number":"(310) 631-5115","type":"24/7 dispatch"},{"agency":"Downey Fire Department","kind":"fire","match":["downey fire"],"area":["downey"],"number":"(562) 904-7313","type":"24/7 dispatch"},{"agency":"Beverly Hills Fire Department","kind":"fire","match":["beverly hills fire"],"area":["beverly hills"],"number":"(310) 285-1000","type":"business"},{"agency":"Culver City Fire Department","kind":"fire","match":["culver city fire"],"area":["culver city"],"number":"(310) 253-5900","type":"business"},{"agency":"San Diego Fire-Rescue","kind":"fire","match":["san diego fire","sdfd","san diego city fire"],"area":["san diego"],"number":"(619) 533-4300","type":"business"},{"agency":"San Diego County Fire","kind":"fire","match":["san diego county fire","ramona fire","julian fire","julian-cuyamaca fire","cuyamaca fire"],"area":["ramona","julian","alpine"],"number":"(858) 974-5999","type":"business"},{"agency":"North County Fire Protection District","kind":"fire","match":["north county fire","fallbrook fire"],"area":["fallbrook","rainbow","bonsall"],"number":"(760) 723-2005","type":"business"},{"agency":"Escondido Fire Department","kind":"fire","match":["escondido fire","escondido police & fire"],"area":["escondido"],"number":"(760) 839-5400","type":"business"},{"agency":"Vista Fire Department","kind":"fire","match":["vista fire"],"area":["vista"],"number":"(760) 643-2801","type":"business"},{"agency":"Chula Vista Fire Department","kind":"fire","match":["chula vista fire"],"area":["chula vista"],"number":"(619) 691-5055","type":"business"},{"agency":"Lakeside Fire Protection District","kind":"fire","match":["lakeside fire"],"area":["lakeside"],"number":"(619) 390-2369","type":"business"},{"agency":"San Bernardino County Fire","kind":"fire","match":["san bernardino county fire","sbcfd","fontana fire","upland fire","fontana station","upland station","san bernardino station"],"area":["fontana","upland","san bernardino","bloomington","grand terrace","hesperia","adelanto","needles","yucca valley","twentynine palms","crestline","lake arrowhead","wrightwood","phelan","helendale","lucerne valley","mentone","devore"],"number":"(909) 356-3805","type":"24/7 dispatch"},{"agency":"Rancho Cucamonga Fire District","kind":"fire","match":["rancho cucamonga fire"],"area":["rancho cucamonga"],"number":"(909) 356-3805","type":"24/7 dispatch"},{"agency":"Ontario Fire Department","kind":"fire","match":["ontario fire"],"area":["ontario"],"number":"(909) 395-2002","type":"business"},{"agency":"Redlands Fire Department","kind":"fire","match":["redlands fire"],"area":["redlands"],"number":"(909) 798-7600","type":"business"},{"agency":"Chino Valley Fire District","kind":"fire","match":["chino valley fire","chino fire","chino hills fire"],"area":["chino","chino hills"],"number":"(909) 902-5260","type":"business"},{"agency":"Oxnard Fire Department","kind":"fire","match":["oxnard fire"],"area":["oxnard"],"number":"(805) 385-7722","type":"24/7 dispatch"}];
+const NE=[
+{
+"agency": "Temecula Police (Riverside County Sheriff)",
+"kind": "police",
+"match": [
+"temecula police",
+"southwest station",
+"sheriff southwest",
+"temecula sheriff",
+"county sheriff southwest",
+"sheriff southwest station"
+],
+"area": [
+"temecula"
+],
+"number": "(951) 696-4357",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Murrieta Police Department",
+"kind": "police",
+"match": [
+"murrieta police"
+],
+"area": [
+"murrieta"
+],
+"number": "(951) 696-3615",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Menifee Police Department",
+"kind": "police",
+"match": [
+"menifee police"
+],
+"area": [
+"menifee"
+],
+"number": "(951) 677-4964",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Lake Elsinore / Wildomar Police (Sheriff)",
+"kind": "police",
+"match": [
+"lake elsinore station",
+"lake elsinore police",
+"lake elsinore sheriff",
+"wildomar police"
+],
+"area": [
+"lake elsinore",
+"wildomar"
+],
+"number": "(951) 776-1099",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Canyon Lake / Perris Police (Sheriff, Perris Station)",
+"kind": "police",
+"match": [
+"canyon lake police",
+"perris station",
+"perris police",
+"perris sheriff"
+],
+"area": [
+"canyon lake",
+"perris"
+],
+"number": "(951) 210-1000",
+"type": "business"
+},
+{
+"agency": "Riverside County Sheriff - Hemet Station",
+"kind": "police",
+"match": [
+"hemet station",
+"sheriff hemet",
+"hemet sheriff",
+"hemet east sheriff"
+],
+"area": [],
+"number": "(951) 791-3400",
+"type": "business"
+},
+{
+"agency": "San Jacinto Police (Sheriff)",
+"kind": "police",
+"match": [
+"san jacinto police",
+"san jacinto station",
+"san jacinto sheriff"
+],
+"area": [
+"san jacinto"
+],
+"number": "(951) 776-1099",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Moreno Valley Police (Sheriff)",
+"kind": "police",
+"match": [
+"moreno valley police",
+"moreno valley station",
+"moreno valley sheriff"
+],
+"area": [
+"moreno valley"
+],
+"number": "(951) 247-8700",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Jurupa Valley Police (Sheriff)",
+"kind": "police",
+"match": [
+"jurupa valley station",
+"jurupa valley police",
+"jurupa sheriff"
+],
+"area": [
+"jurupa valley"
+],
+"number": "(951) 776-1099",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Eastvale Police (Sheriff)",
+"kind": "police",
+"match": [
+"eastvale police",
+"eastvale sheriff"
+],
+"area": [
+"eastvale"
+],
+"number": "(951) 776-1099",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Hemet Police Department",
+"kind": "police",
+"match": [
+"hemet police"
+],
+"area": [
+"hemet"
+],
+"number": "(951) 765-2400",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Riverside Police Department",
+"kind": "police",
+"match": [
+"riverside police"
+],
+"area": [
+"riverside"
+],
+"number": "(951) 354-2007",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Corona Police Department",
+"kind": "police",
+"match": [
+"corona police"
+],
+"area": [
+"corona"
+],
+"number": "(951) 736-2330",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Beaumont Police Department",
+"kind": "police",
+"match": [
+"beaumont police"
+],
+"area": [
+"beaumont"
+],
+"number": "(951) 769-8500",
+"type": "business"
+},
+{
+"agency": "Banning Police Department",
+"kind": "police",
+"match": [
+"banning police"
+],
+"area": [
+"banning"
+],
+"number": "(951) 922-3170",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Riverside County Sheriff",
+"kind": "police",
+"match": [
+"riverside county sheriff",
+"rcsd"
+],
+"area": [],
+"number": "(951) 776-1099",
+"type": "24/7 dispatch",
+"county": "riverside"
+},
+{
+"agency": "CHP Temecula Area",
+"kind": "police",
+"match": [
+"chp temecula",
+"highway patrol temecula"
+],
+"area": [],
+"number": "(951) 466-4300",
+"type": "business"
+},
+{
+"agency": "California Highway Patrol",
+"kind": "police",
+"match": [
+"california highway patrol",
+"chp"
+],
+"area": [],
+"number": "(800) 835-5247",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Palm Springs Police Department",
+"kind": "police",
+"match": [
+"palm springs police"
+],
+"area": [
+"palm springs"
+],
+"number": "(760) 327-1441",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Cathedral City Police Department",
+"kind": "police",
+"match": [
+"cathedral city police"
+],
+"area": [
+"cathedral city"
+],
+"number": "(760) 770-0300",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Desert Hot Springs Police Department",
+"kind": "police",
+"match": [
+"desert hot springs police"
+],
+"area": [
+"desert hot springs"
+],
+"number": "(760) 329-2904",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Indio Police Department",
+"kind": "police",
+"match": [
+"indio police"
+],
+"area": [
+"indio"
+],
+"number": "(760) 391-4051",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Los Angeles Police Department",
+"kind": "police",
+"match": [
+"los angeles police",
+"lapd"
+],
+"area": [
+"los angeles"
+],
+"number": "(877) 275-5273",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Altadena Station",
+"kind": "police",
+"match": [
+"altadena sheriff",
+"altadena station"
+],
+"area": [
+"altadena"
+],
+"number": "(626) 798-1131",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Avalon Station",
+"kind": "police",
+"match": [
+"avalon sheriff",
+"avalon station"
+],
+"area": [
+"avalon"
+],
+"number": "(310) 510-0174",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Carson Station",
+"kind": "police",
+"match": [
+"carson sheriff",
+"carson station"
+],
+"area": [
+"carson"
+],
+"number": "(310) 830-1123",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Century Station",
+"kind": "police",
+"match": [
+"century sheriff",
+"century station"
+],
+"area": [
+"lynwood"
+],
+"number": "(323) 568-4800",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Cerritos Station",
+"kind": "police",
+"match": [
+"cerritos sheriff",
+"cerritos station"
+],
+"area": [
+"cerritos"
+],
+"number": "(562) 860-0044",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Compton Station",
+"kind": "police",
+"match": [
+"compton sheriff",
+"compton station"
+],
+"area": [
+"compton"
+],
+"number": "(310) 605-6500",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Crescenta Valley Station",
+"kind": "police",
+"match": [
+"crescenta valley sheriff",
+"crescenta valley station"
+],
+"area": [
+"la crescenta",
+"la canada flintridge"
+],
+"number": "(818) 248-3464",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - East LA Station",
+"kind": "police",
+"match": [
+"east los angeles sheriff",
+"east la sheriff",
+"east los angeles station"
+],
+"area": [
+"east los angeles"
+],
+"number": "(323) 264-4151",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Industry Station",
+"kind": "police",
+"match": [
+"industry sheriff",
+"industry station"
+],
+"area": [
+"industry"
+],
+"number": "(626) 330-3322",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Lakewood Station",
+"kind": "police",
+"match": [
+"lakewood sheriff",
+"lakewood station"
+],
+"area": [
+"lakewood"
+],
+"number": "(562) 623-3500",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Lancaster Station",
+"kind": "police",
+"match": [
+"lancaster sheriff",
+"lancaster station"
+],
+"area": [
+"lancaster"
+],
+"number": "(661) 948-8466",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Lomita Station",
+"kind": "police",
+"match": [
+"lomita sheriff",
+"lomita station"
+],
+"area": [
+"lomita"
+],
+"number": "(310) 539-1661",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Malibu/Lost Hills Station",
+"kind": "police",
+"match": [
+"malibu/lost hills",
+"lost hills sheriff",
+"malibu sheriff"
+],
+"area": [
+"malibu",
+"calabasas",
+"agoura hills"
+],
+"number": "(818) 878-1808",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Marina del Rey Station",
+"kind": "police",
+"match": [
+"marina del rey sheriff",
+"marina del rey station"
+],
+"area": [
+"marina del rey"
+],
+"number": "(310) 482-6000",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Norwalk Station",
+"kind": "police",
+"match": [
+"norwalk sheriff",
+"norwalk station"
+],
+"area": [
+"norwalk"
+],
+"number": "(562) 863-8711",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Palmdale Station",
+"kind": "police",
+"match": [
+"palmdale sheriff",
+"palmdale station"
+],
+"area": [
+"palmdale"
+],
+"number": "(661) 272-2400",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Pico Rivera Station",
+"kind": "police",
+"match": [
+"pico rivera sheriff",
+"pico rivera station"
+],
+"area": [
+"pico rivera"
+],
+"number": "(562) 949-2421",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - San Dimas Station",
+"kind": "police",
+"match": [
+"san dimas sheriff",
+"san dimas station"
+],
+"area": [
+"san dimas"
+],
+"number": "(909) 450-2700",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Santa Clarita Valley Station",
+"kind": "police",
+"match": [
+"santa clarita valley sheriff",
+"santa clarita sheriff",
+"santa clarita valley station"
+],
+"area": [
+"santa clarita"
+],
+"number": "(661) 260-4000",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - South Los Angeles Station",
+"kind": "police",
+"match": [
+"south los angeles sheriff",
+"south los angeles station"
+],
+"area": [
+"south los angeles"
+],
+"number": "(323) 820-6700",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Lawndale",
+"kind": "police",
+"match": [
+"lawndale sheriff",
+"lawndale station"
+],
+"area": [
+"lawndale"
+],
+"number": "(310) 219-2750",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Temple Station",
+"kind": "police",
+"match": [
+"temple sheriff",
+"temple station"
+],
+"area": [
+"temple city"
+],
+"number": "(626) 285-7171",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - Walnut/Diamond Bar Station",
+"kind": "police",
+"match": [
+"walnut/diamond bar",
+"walnut sheriff",
+"diamond bar sheriff"
+],
+"area": [
+"walnut",
+"diamond bar"
+],
+"number": "(909) 595-2264",
+"type": "24/7 dispatch"
+},
+{
+"agency": "LA County Sheriff - West Hollywood Station",
+"kind": "police",
+"match": [
+"west hollywood sheriff",
+"west hollywood station"
+],
+"area": [
+"west hollywood"
+],
+"number": "(310) 855-8850",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Long Beach Police Department",
+"kind": "police",
+"match": [
+"long beach police",
+"lbpd"
+],
+"area": [
+"long beach"
+],
+"number": "(562) 435-6711",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Pasadena Police Department",
+"kind": "police",
+"match": [
+"pasadena police"
+],
+"area": [
+"pasadena"
+],
+"number": "(626) 744-4241",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Glendale Police Department",
+"kind": "police",
+"match": [
+"glendale police"
+],
+"area": [
+"glendale"
+],
+"number": "(818) 548-4911",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Burbank Police Department",
+"kind": "police",
+"match": [
+"burbank police"
+],
+"area": [
+"burbank"
+],
+"number": "(818) 238-3000",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Santa Monica Police Department",
+"kind": "police",
+"match": [
+"santa monica police"
+],
+"area": [
+"santa monica"
+],
+"number": "(310) 458-8491",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Pomona Police Department",
+"kind": "police",
+"match": [
+"pomona police"
+],
+"area": [
+"pomona"
+],
+"number": "(909) 622-1241",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Torrance Police Department",
+"kind": "police",
+"match": [
+"torrance police"
+],
+"area": [
+"torrance"
+],
+"number": "(310) 618-5641",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Culver City Police Department",
+"kind": "police",
+"match": [
+"culver city police"
+],
+"area": [
+"culver city"
+],
+"number": "(310) 837-1221",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Orange County Sheriff (South County)",
+"kind": "police",
+"match": [],
+"area": [
+"aliso viejo",
+"dana point",
+"laguna hills",
+"laguna niguel",
+"laguna woods",
+"lake forest",
+"mission viejo",
+"rancho santa margarita",
+"san clemente",
+"san juan capistrano"
+],
+"number": "(949) 770-6011",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Orange County Sheriff",
+"kind": "police",
+"match": [
+"orange county sheriff",
+"ocsd",
+"oc sheriff",
+"lake forest police"
+],
+"area": [
+"stanton",
+"villa park",
+"yorba linda"
+],
+"number": "(714) 647-7000",
+"type": "24/7 dispatch",
+"county": "orange"
+},
+{
+"agency": "Anaheim Police Department",
+"kind": "police",
+"match": [
+"anaheim police"
+],
+"area": [
+"anaheim"
+],
+"number": "(714) 765-1900",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Irvine Police Department",
+"kind": "police",
+"match": [
+"irvine police"
+],
+"area": [
+"irvine"
+],
+"number": "(949) 724-7200",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Huntington Beach Police Department",
+"kind": "police",
+"match": [
+"huntington beach police",
+"hbpd"
+],
+"area": [
+"huntington beach"
+],
+"number": "(714) 960-8843",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Costa Mesa Police Department",
+"kind": "police",
+"match": [
+"costa mesa police"
+],
+"area": [
+"costa mesa"
+],
+"number": "(714) 754-5252",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Newport Beach Police Department",
+"kind": "police",
+"match": [
+"newport beach police",
+"nbpd"
+],
+"area": [
+"newport beach"
+],
+"number": "(949) 644-3717",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Fullerton Police Department",
+"kind": "police",
+"match": [
+"fullerton police"
+],
+"area": [
+"fullerton"
+],
+"number": "(714) 738-6800",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Orange Police Department",
+"kind": "police",
+"match": [
+"orange police department",
+"city of orange police"
+],
+"area": [
+"orange"
+],
+"number": "(714) 744-7444",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Garden Grove Police Department",
+"kind": "police",
+"match": [
+"garden grove police"
+],
+"area": [
+"garden grove"
+],
+"number": "(714) 741-5704",
+"type": "business"
+},
+{
+"agency": "Laguna Beach Police & Fire Dispatch",
+"kind": "police",
+"match": [
+"laguna beach police"
+],
+"area": [
+"laguna beach"
+],
+"number": "(949) 497-0701",
+"type": "24/7 dispatch"
+},
+{
+"agency": "San Diego Police Department",
+"kind": "police",
+"match": [
+"san diego police",
+"sdpd"
+],
+"area": [
+"san diego"
+],
+"number": "(619) 531-2000",
+"type": "24/7 dispatch"
+},
+{
+"agency": "San Diego County Sheriff",
+"kind": "police",
+"match": [
+"encinitas station",
+"sdso",
+"san diego sheriff",
+"san diego county sheriff",
+"julian sheriff",
+"sdsd",
+"sheriff's substation"
+],
+"area": [
+"encinitas",
+"vista",
+"san marcos",
+"santee",
+"lemon grove",
+"poway",
+"del mar",
+"solana beach",
+"imperial beach",
+"ramona",
+"julian",
+"lakeside",
+"fallbrook",
+"alpine"
+],
+"number": "(858) 565-5200",
+"type": "24/7 dispatch",
+"county": "san diego"
+},
+{
+"agency": "Escondido Police Department",
+"kind": "police",
+"match": [
+"escondido police"
+],
+"area": [
+"escondido"
+],
+"number": "(760) 839-4722",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Oceanside Police Department",
+"kind": "police",
+"match": [
+"oceanside police"
+],
+"area": [
+"oceanside"
+],
+"number": "(760) 435-4900",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Carlsbad Police Department",
+"kind": "police",
+"match": [
+"carlsbad police"
+],
+"area": [
+"carlsbad"
+],
+"number": "(760) 931-2197",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Chula Vista Police Department",
+"kind": "police",
+"match": [
+"chula vista police"
+],
+"area": [
+"chula vista"
+],
+"number": "(619) 691-5151",
+"type": "24/7 dispatch"
+},
+{
+"agency": "El Cajon Police Department",
+"kind": "police",
+"match": [
+"el cajon police"
+],
+"area": [
+"el cajon"
+],
+"number": "(619) 579-3311",
+"type": "24/7 dispatch"
+},
+{
+"agency": "La Mesa Police Department",
+"kind": "police",
+"match": [
+"la mesa police"
+],
+"area": [
+"la mesa"
+],
+"number": "(619) 667-1400",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Victorville Police (Sheriff)",
+"kind": "police",
+"match": [
+"victorville police",
+"victorville sheriff",
+"victorville station"
+],
+"area": [
+"victorville"
+],
+"number": "(760) 956-5001",
+"type": "24/7 dispatch"
+},
+{
+"agency": "San Bernardino County Sheriff (Desert)",
+"kind": "police",
+"match": [],
+"area": [
+"apple valley",
+"hesperia",
+"adelanto",
+"barstow",
+"twentynine palms",
+"yucca valley",
+"big bear lake"
+],
+"number": "(760) 956-5001",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Rancho Cucamonga Police (Sheriff)",
+"kind": "police",
+"match": [
+"rancho cucamonga police",
+"rancho cucamonga sheriff",
+"rancho cucamonga station"
+],
+"area": [
+"rancho cucamonga"
+],
+"number": "(909) 941-1488",
+"type": "24/7 dispatch"
+},
+{
+"agency": "San Bernardino County Sheriff",
+"kind": "police",
+"match": [
+"san bernardino county sheriff",
+"sbsd"
+],
+"area": [
+"chino hills",
+"loma linda",
+"grand terrace",
+"highland",
+"yucaipa"
+],
+"number": "(909) 387-8313",
+"type": "24/7 dispatch",
+"county": "san bernardino"
+},
+{
+"agency": "San Bernardino Police Department",
+"kind": "police",
+"match": [
+"san bernardino police"
+],
+"area": [
+"san bernardino"
+],
+"number": "(909) 383-5311",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Fontana Police Department",
+"kind": "police",
+"match": [
+"fontana police"
+],
+"area": [
+"fontana"
+],
+"number": "(909) 350-7700",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Ontario Police Department",
+"kind": "police",
+"match": [
+"ontario police"
+],
+"area": [
+"ontario"
+],
+"number": "(909) 395-2001",
+"type": "business"
+},
+{
+"agency": "Redlands Police Department",
+"kind": "police",
+"match": [
+"redlands police"
+],
+"area": [
+"redlands"
+],
+"number": "(909) 798-7681",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Chino Police Department",
+"kind": "police",
+"match": [
+"chino police"
+],
+"area": [
+"chino"
+],
+"number": "(909) 628-1234",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Upland Police Department",
+"kind": "police",
+"match": [
+"upland police"
+],
+"area": [
+"upland"
+],
+"number": "(909) 946-7624",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Ventura County Sheriff",
+"kind": "police",
+"match": [
+"ventura county sheriff",
+"vcso"
+],
+"area": [
+"moorpark",
+"thousand oaks",
+"camarillo",
+"fillmore",
+"ojai"
+],
+"number": "(805) 654-9511",
+"type": "24/7 dispatch",
+"county": "ventura"
+},
+{
+"agency": "Simi Valley Police Department",
+"kind": "police",
+"match": [
+"simi valley police"
+],
+"area": [
+"simi valley"
+],
+"number": "(805) 583-6950",
+"type": "business"
+},
+{
+"agency": "Oxnard Police Department",
+"kind": "police",
+"match": [
+"oxnard police"
+],
+"area": [
+"oxnard"
+],
+"number": "(805) 385-7740",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Murrieta Fire & Rescue",
+"kind": "fire",
+"match": [
+"murrieta fire"
+],
+"area": [
+"murrieta"
+],
+"number": "(951) 696-3615",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Wildomar Fire (Riverside County Fire)",
+"kind": "fire",
+"match": [
+"wildomar fire"
+],
+"area": [
+"wildomar"
+],
+"number": "(951) 940-6949",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Riverside Fire Department",
+"kind": "fire",
+"match": [
+"riverside fire department",
+"riverside fire station",
+"riverside city fire"
+],
+"area": [
+"riverside"
+],
+"number": "(951) 354-2007",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Corona Fire Department",
+"kind": "fire",
+"match": [
+"corona fire"
+],
+"area": [
+"corona"
+],
+"number": "(951) 736-2222",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Hemet Fire Department",
+"kind": "fire",
+"match": [
+"hemet fire"
+],
+"area": [
+"hemet"
+],
+"number": "(951) 765-2450",
+"type": "business"
+},
+{
+"agency": "Pechanga Fire Department",
+"kind": "fire",
+"match": [
+"pechanga fire"
+],
+"area": [],
+"number": "(951) 770-6045",
+"type": "business"
+},
+{
+"agency": "Riverside County Fire / CAL FIRE",
+"kind": "fire",
+"match": [
+"riverside county fire",
+"rvcfire"
+],
+"area": [
+"temecula",
+"menifee",
+"lake elsinore",
+"canyon lake",
+"perris",
+"moreno valley",
+"jurupa valley",
+"eastvale",
+"san jacinto"
+],
+"number": "(951) 657-2161",
+"type": "24/7 dispatch",
+"county": "riverside"
+},
+{
+"agency": "Palm Springs Fire Department",
+"kind": "fire",
+"match": [
+"palm springs fire"
+],
+"area": [
+"palm springs"
+],
+"number": "(760) 323-8181",
+"type": "business"
+},
+{
+"agency": "Cathedral City Fire Department",
+"kind": "fire",
+"match": [
+"cathedral city fire"
+],
+"area": [
+"cathedral city"
+],
+"number": "(760) 770-8200",
+"type": "business"
+},
+{
+"agency": "Los Angeles Fire Department",
+"kind": "fire",
+"match": [
+"los angeles fire department",
+"lafd",
+"los angeles city fire"
+],
+"area": [
+"los angeles"
+],
+"number": "(213) 978-3800",
+"type": "business"
+},
+{
+"agency": "Los Angeles County Fire Department",
+"kind": "fire",
+"match": [
+"los angeles county fire",
+"lacofd",
+"la county fire"
+],
+"area": [
+"agoura hills",
+"artesia",
+"azusa",
+"baldwin park",
+"bell",
+"bellflower",
+"bell gardens",
+"bradbury",
+"calabasas",
+"carson",
+"cerritos",
+"claremont",
+"commerce",
+"covina",
+"cudahy",
+"diamond bar",
+"duarte",
+"el monte",
+"gardena",
+"glendora",
+"hawaiian gardens",
+"hawthorne",
+"hermosa beach",
+"hidden hills",
+"huntington park",
+"industry",
+"irwindale",
+"inglewood",
+"la canada flintridge",
+"la habra",
+"lakewood",
+"lancaster",
+"la mirada",
+"la puente",
+"lawndale",
+"lomita",
+"lynwood",
+"malibu",
+"maywood",
+"norwalk",
+"palmdale",
+"palos verdes estates",
+"paramount",
+"pico rivera",
+"pomona",
+"rancho palos verdes",
+"rolling hills",
+"rolling hills estates",
+"rosemead",
+"san dimas",
+"santa clarita",
+"signal hill",
+"south el monte",
+"south gate",
+"temple city",
+"vernon",
+"walnut",
+"west hollywood",
+"westlake village",
+"whittier"
+],
+"number": "(323) 881-2411",
+"type": "business",
+"county": "los angeles"
+},
+{
+"agency": "Orange County Fire Authority",
+"kind": "fire",
+"match": [
+"orange county fire authority",
+"ocfa"
+],
+"area": [
+"buena park",
+"cypress",
+"la palma",
+"los alamitos",
+"seal beach",
+"stanton",
+"westminster",
+"yorba linda",
+"irvine",
+"tustin",
+"villa park",
+"aliso viejo",
+"dana point",
+"laguna hills",
+"laguna niguel",
+"laguna woods",
+"lake forest",
+"mission viejo",
+"rancho santa margarita",
+"san clemente",
+"san juan capistrano",
+"santa ana",
+"garden grove"
+],
+"number": "(714) 573-6000",
+"type": "business",
+"county": "orange"
+},
+{
+"agency": "Long Beach Fire Department",
+"kind": "fire",
+"match": [
+"long beach fire",
+"lbfd",
+"lb fire"
+],
+"area": [
+"long beach"
+],
+"number": "(562) 570-9400",
+"type": "business"
+},
+{
+"agency": "Anaheim Fire & Rescue",
+"kind": "fire",
+"match": [
+"anaheim fire"
+],
+"area": [
+"anaheim"
+],
+"number": "(714) 765-4000",
+"type": "business"
+},
+{
+"agency": "Glendale Fire Department",
+"kind": "fire",
+"match": [
+"glendale fire"
+],
+"area": [
+"glendale"
+],
+"number": "(818) 956-4800",
+"type": "business"
+},
+{
+"agency": "Pasadena Fire Department",
+"kind": "fire",
+"match": [
+"pasadena fire"
+],
+"area": [
+"pasadena"
+],
+"number": "(626) 744-4655",
+"type": "business"
+},
+{
+"agency": "Burbank Fire Department",
+"kind": "fire",
+"match": [
+"burbank fire"
+],
+"area": [
+"burbank"
+],
+"number": "(818) 238-3473",
+"type": "business"
+},
+{
+"agency": "Fullerton Fire Department",
+"kind": "fire",
+"match": [
+"fullerton fire"
+],
+"area": [
+"fullerton"
+],
+"number": "(714) 738-6500",
+"type": "business"
+},
+{
+"agency": "Orange Fire Department",
+"kind": "fire",
+"match": [
+"orange fire department",
+"city of orange fire",
+"orange city fire"
+],
+"area": [
+"orange"
+],
+"number": "(714) 633-1313",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Costa Mesa Fire & Rescue",
+"kind": "fire",
+"match": [
+"costa mesa fire"
+],
+"area": [
+"costa mesa"
+],
+"number": "(714) 754-5106",
+"type": "business"
+},
+{
+"agency": "Laguna Beach Fire Department",
+"kind": "fire",
+"match": [
+"laguna beach fire"
+],
+"area": [
+"laguna beach"
+],
+"number": "(949) 497-0701",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Huntington Beach Fire Department",
+"kind": "fire",
+"match": [
+"huntington beach fire",
+"hbfd"
+],
+"area": [
+"huntington beach"
+],
+"number": "(714) 536-5411",
+"type": "business"
+},
+{
+"agency": "Santa Monica Fire Department",
+"kind": "fire",
+"match": [
+"santa monica fire"
+],
+"area": [
+"santa monica"
+],
+"number": "(310) 458-8660",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Torrance Fire Department",
+"kind": "fire",
+"match": [
+"torrance fire"
+],
+"area": [
+"torrance"
+],
+"number": "(310) 781-7042",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Compton Fire Department",
+"kind": "fire",
+"match": [
+"compton fire"
+],
+"area": [
+"compton"
+],
+"number": "(310) 631-5115",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Downey Fire Department",
+"kind": "fire",
+"match": [
+"downey fire"
+],
+"area": [
+"downey"
+],
+"number": "(562) 904-7313",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Beverly Hills Fire Department",
+"kind": "fire",
+"match": [
+"beverly hills fire"
+],
+"area": [
+"beverly hills"
+],
+"number": "(310) 285-1000",
+"type": "business"
+},
+{
+"agency": "Culver City Fire Department",
+"kind": "fire",
+"match": [
+"culver city fire"
+],
+"area": [
+"culver city"
+],
+"number": "(310) 253-5900",
+"type": "business"
+},
+{
+"agency": "San Diego Fire-Rescue",
+"kind": "fire",
+"match": [
+"san diego fire",
+"sdfd",
+"san diego city fire"
+],
+"area": [
+"san diego"
+],
+"number": "(619) 533-4300",
+"type": "business"
+},
+{
+"agency": "San Diego County Fire",
+"kind": "fire",
+"match": [
+"san diego county fire",
+"ramona fire",
+"julian fire",
+"julian-cuyamaca fire",
+"cuyamaca fire"
+],
+"area": [
+"shelter valley",
+"julian",
+"san ysidro",
+"alpine",
+"rainbow",
+"otay mesa",
+"santa ysabel",
+"borrego springs",
+"warner springs",
+"spring valley",
+"ramona",
+"pala",
+"ranchita",
+"potrero",
+"palomar mountain",
+"valley center",
+"jamul",
+"campo",
+"mount laguna",
+"pauma valley",
+"de luz",
+"descanso",
+"boulevard",
+"bonita",
+"santee",
+"jacumba",
+"lake morena",
+"lakeside",
+"pine valley",
+"ocotillo wells",
+"dulzura"
+],
+"number": "(858) 974-5999",
+"type": "business"
+},
+{
+"agency": "North County Fire Protection District",
+"kind": "fire",
+"match": [
+"north county fire",
+"fallbrook fire"
+],
+"area": [
+"fallbrook",
+"rainbow",
+"bonsall"
+],
+"number": "(760) 723-2005",
+"type": "business"
+},
+{
+"agency": "Escondido Fire Department",
+"kind": "fire",
+"match": [
+"escondido fire",
+"escondido police & fire"
+],
+"area": [
+"escondido"
+],
+"number": "(760) 839-5400",
+"type": "business"
+},
+{
+"agency": "Vista Fire Department",
+"kind": "fire",
+"match": [
+"vista fire"
+],
+"area": [
+"vista"
+],
+"number": "(760) 643-2801",
+"type": "business"
+},
+{
+"agency": "Chula Vista Fire Department",
+"kind": "fire",
+"match": [
+"chula vista fire"
+],
+"area": [
+"chula vista"
+],
+"number": "(619) 691-5055",
+"type": "business"
+},
+{
+"agency": "Lakeside Fire Protection District",
+"kind": "fire",
+"match": [
+"lakeside fire"
+],
+"area": [
+"lakeside"
+],
+"number": "(619) 390-2350",
+"type": "business"
+},
+{
+"agency": "San Bernardino County Fire",
+"kind": "fire",
+"match": [
+"san bernardino county fire",
+"sbcfd",
+"fontana fire",
+"upland fire",
+"fontana station",
+"upland station",
+"san bernardino station"
+],
+"area": [
+"fontana",
+"upland",
+"san bernardino",
+"bloomington",
+"grand terrace",
+"hesperia",
+"adelanto",
+"needles",
+"yucca valley",
+"twentynine palms",
+"crestline",
+"lake arrowhead",
+"wrightwood",
+"phelan",
+"helendale",
+"lucerne valley",
+"mentone",
+"devore"
+],
+"number": "(909) 356-3805",
+"type": "24/7 dispatch",
+"county": "san bernardino"
+},
+{
+"agency": "Rancho Cucamonga Fire District",
+"kind": "fire",
+"match": [
+"rancho cucamonga fire"
+],
+"area": [
+"rancho cucamonga"
+],
+"number": "(909) 356-3805",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Ontario Fire Department",
+"kind": "fire",
+"match": [
+"ontario fire"
+],
+"area": [
+"ontario"
+],
+"number": "(909) 395-2002",
+"type": "business"
+},
+{
+"agency": "Redlands Fire Department",
+"kind": "fire",
+"match": [
+"redlands fire"
+],
+"area": [
+"redlands"
+],
+"number": "(909) 798-7600",
+"type": "business"
+},
+{
+"agency": "Chino Valley Fire District",
+"kind": "fire",
+"match": [
+"chino valley fire",
+"chino fire",
+"chino hills fire"
+],
+"area": [
+"chino",
+"chino hills"
+],
+"number": "(909) 902-5260",
+"type": "business"
+},
+{
+"agency": "Oxnard Fire Department",
+"kind": "fire",
+"match": [
+"oxnard fire"
+],
+"area": [
+"oxnard"
+],
+"number": "(805) 385-7722",
+"type": "24/7 dispatch"
+},
+{
+"agency": "CAL FIRE / San Diego County Fire",
+"kind": "fire",
+"match": [
+"cal fire san diego",
+"san diego county fire"
+],
+"area": [],
+"number": "(619) 590-3100",
+"type": "business",
+"county": "san diego"
+},
+{
+"agency": "Imperial County Sheriff",
+"kind": "police",
+"match": [
+"imperial county sheriff"
+],
+"area": [
+"el centro",
+"brawley",
+"calexico",
+"imperial",
+"holtville",
+"niland",
+"salton city",
+"westmorland",
+"seeley",
+"heber",
+"ocotillo",
+"winterhaven"
+],
+"number": "(442) 265-2021",
+"type": "24/7 dispatch",
+"county": "imperial"
+},
+{
+"agency": "Imperial County Fire Department",
+"kind": "fire",
+"match": [
+"imperial county fire"
+],
+"area": [
+"el centro",
+"brawley",
+"calexico",
+"imperial",
+"holtville",
+"niland",
+"salton city",
+"westmorland",
+"seeley",
+"heber",
+"ocotillo",
+"winterhaven"
+],
+"number": "(442) 265-6000",
+"type": "business",
+"county": "imperial"
+},
+{
+"agency": "Ventura County Fire Department",
+"kind": "fire",
+"match": [
+"ventura county fire",
+"vcfd"
+],
+"area": [
+"moorpark",
+"thousand oaks",
+"camarillo",
+"fillmore",
+"ojai",
+"simi valley",
+"port hueneme",
+"santa paula",
+"newbury park",
+"oak park",
+"piru",
+"somis"
+],
+"number": "(805) 384-1500",
+"type": "24/7 dispatch",
+"county": "ventura"
+},
+{
+"agency": "Kern County Sheriff",
+"kind": "police",
+"match": [
+"kern county sheriff"
+],
+"area": [
+"bakersfield",
+"tehachapi",
+"rosamond",
+"mojave",
+"california city",
+"frazier park",
+"lebec",
+"boron",
+"lake isabella",
+"taft",
+"delano",
+"wasco",
+"shafter",
+"arvin",
+"lamont"
+],
+"number": "(661) 861-3110",
+"type": "24/7 dispatch",
+"county": "kern"
+},
+{
+"agency": "Kern County Fire Department",
+"kind": "fire",
+"match": [
+"kern county fire"
+],
+"area": [
+"bakersfield",
+"tehachapi",
+"rosamond",
+"mojave",
+"california city",
+"frazier park",
+"lebec",
+"boron",
+"lake isabella",
+"taft",
+"delano",
+"wasco",
+"shafter",
+"arvin",
+"lamont"
+],
+"number": "(661) 391-7000",
+"type": "business",
+"county": "kern"
+},
+{
+"agency": "LA County Sheriff headquarters",
+"kind": "police",
+"match": [
+"los angeles county sheriff",
+"la county sheriff",
+"l.a. county sheriff"
+],
+"area": [],
+"number": "(213) 229-1850",
+"type": "business",
+"county": "los angeles"
+},
+{
+"agency": "Coronado Police Department",
+"kind": "police",
+"match": [
+"coronado police"
+],
+"area": [
+"coronado"
+],
+"number": "(619) 522-7350",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Coronado Fire Department",
+"kind": "fire",
+"match": [
+"coronado fire"
+],
+"area": [
+"coronado"
+],
+"number": "(619) 522-7374",
+"type": "business"
+},
+{
+"agency": "National City Police Department",
+"kind": "police",
+"match": [
+"national city police"
+],
+"area": [
+"national city"
+],
+"number": "(619) 336-4411",
+"type": "24/7 dispatch"
+},
+{
+"agency": "National City Fire Department",
+"kind": "fire",
+"match": [
+"national city fire"
+],
+"area": [
+"national city"
+],
+"number": "(619) 336-4550",
+"type": "business"
+},
+{
+"agency": "Santa Ana Police Department",
+"kind": "police",
+"match": [
+"santa ana police"
+],
+"area": [
+"santa ana"
+],
+"number": "(714) 834-4211",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Tustin Police Department",
+"kind": "police",
+"match": [
+"tustin police"
+],
+"area": [
+"tustin",
+"north tustin"
+],
+"number": "(714) 573-3225",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Heartland Fire & Rescue (El Cajon, La Mesa, Lemon Grove)",
+"kind": "fire",
+"match": [
+"heartland fire",
+"el cajon fire",
+"la mesa fire",
+"lemon grove fire"
+],
+"area": [
+"el cajon",
+"la mesa",
+"lemon grove"
+],
+"number": "(619) 441-1621",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Alpine Fire Protection District",
+"kind": "fire",
+"match": [
+"alpine fire"
+],
+"area": [
+"alpine"
+],
+"number": "(619) 455-2635",
+"type": "business"
+},
+{
+"agency": "Barona Fire Department",
+"kind": "fire",
+"match": [
+"barona fire"
+],
+"area": [],
+"number": "(619) 390-2794",
+"type": "business"
+},
+{
+"agency": "Bonita-Sunnyside Fire Protection District",
+"kind": "fire",
+"match": [
+"bonita/sunnyside fire",
+"bonita fire",
+"bonita-sunnyside"
+],
+"area": [
+"bonita"
+],
+"number": "(619) 479-2346",
+"type": "business"
+},
+{
+"agency": "San Marcos Fire Department",
+"kind": "fire",
+"match": [
+"san marcos fire",
+"san marcos station"
+],
+"area": [
+"san marcos"
+],
+"number": "(760) 744-1050",
+"type": "business"
+},
+{
+"agency": "Poway Fire Department",
+"kind": "fire",
+"match": [
+"poway fire"
+],
+"area": [
+"poway"
+],
+"number": "(858) 668-4460",
+"type": "business"
+},
+{
+"agency": "Redondo Beach Police Department",
+"kind": "police",
+"match": [
+"redondo beach police"
+],
+"area": [
+"redondo beach"
+],
+"number": "(310) 379-5411",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Redondo Beach Fire Department",
+"kind": "fire",
+"match": [
+"redondo beach fire"
+],
+"area": [
+"redondo beach"
+],
+"number": "(310) 379-5416",
+"type": "24/7 dispatch"
+},
+{
+"agency": "CHP San Diego",
+"kind": "police",
+"match": [
+"chp san diego",
+"highway patrol san diego"
+],
+"area": [],
+"number": "(619) 219-6900",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Hermosa Beach Police Department",
+"kind": "police",
+"match": [
+"hermosa beach police"
+],
+"area": [
+"hermosa beach"
+],
+"number": "(310) 524-2750",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Manhattan Beach Police Department",
+"kind": "police",
+"match": [
+"manhattan beach police"
+],
+"area": [
+"manhattan beach"
+],
+"number": "(310) 545-4566",
+"type": "24/7 dispatch"
+},
+{
+"agency": "Port of San Diego Harbor Police",
+"kind": "police",
+"match": [
+"harbor police"
+],
+"area": [],
+"number": "(619) 686-6272",
+"type": "24/7 dispatch"
+}
+];
 const NEPLACES=()=>{const out=[];try{for(const p of (V.p||[]))if(typeof p[0]==='string')out.push([p[0].toLowerCase(),p[1],p[2]]);for(const h of (D0.hood||[]))if(h[1]==='town'||h[1]==='city')out.push([h[0].toLowerCase(),h[2],h[3]]);}catch(e){}return out;};
 let _nep=null;
 function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':null;if(!kind)return null;const nm=(p.name||'').toLowerCase();
   // 1) agency named in the station name (longest keyword wins)
   let best=null,bl=0;for(const e of NE){if(e.kind!==kind)continue;for(const k of e.match||[]){if(k&&nm.includes(k)&&k.length>bl){best=e;bl=k.length;}}}
   if(best)return best;
-  // 2) station has no agency in its name: use the nearest town (within ~6 mi) and the agency that serves it
-  _nep=_nep||NEPLACES();let tn=null,td=0.09;for(const [n,lo,la] of _nep){const d=Math.hypot((lo-p.lon)*Math.cos(la*Math.PI/180),la-p.lat);if(d<td){td=d;tn=n;}}
-  if(tn)for(const e of NE)if(e.kind===kind&&(e.area||[]).includes(tn))return Object.assign({guess:tn},e);
-  // 3) inside Riverside County: County Fire / Sheriff
-  if(p.lon>-117.55&&p.lon<-116.0&&p.lat>33.44&&p.lat<34.0){const a=kind==='fire'?'Riverside County Fire / CAL FIRE':'Riverside County Sheriff';const e=NE.find(q=>q.agency===a);if(e)return Object.assign({guess:'riverside county'},e);}
+  // 2) no agency in the name: nearest towns within ~6 mi that have an agency for this kind (closest first)
+  _nep=_nep||NEPLACES();
+  // 2a) the station is named after a town we know: use that town's agency only, never a neighbor's
+  let named=null;for(const [n] of _nep){if(n.length>3&&nm.includes(n)&&(!named||n.length>named.length))named=n;}
+  if(named){const e=NE.find(q=>q.kind===kind&&(q.area||[]).includes(named));if(e)return Object.assign({guess:named},e);}
+  else{const near=[];for(const [n,lo,la] of _nep){const d=Math.hypot((lo-p.lon)*Math.cos(la*Math.PI/180),la-p.lat);if(d<(kind==='police'?0.04:0.09))near.push([d,n]);}
+  near.sort((a,b)=>a[0]-b[0]);for(const [,tn] of near){const e=NE.find(q=>q.kind===kind&&(q.area||[]).includes(tn));if(e)return Object.assign({guess:tn},e);}}
+  // 3) county line (rough county outlines; order matters where they touch)
+  const c=neCounty(p.lon,p.lat);if(c){const e=NE.find(q=>q.kind===kind&&q.county===c);if(e)return Object.assign({guess:c+' county'},e);}
+  return null;}
+function neCounty(lo,la){
+  if(la<32.52||la>35.8||lo<-120.2||lo>-114.1)return null;
+  if(la<33.43){if(lo<-116.08)return 'san diego';return 'imperial';}
+  if(la<33.95&&lo>-118.13&&lo<-117.41)return 'orange';
+  if(la<34.0&&lo>-117.68)return 'riverside';
+  if(la>=34.0&&lo>-117.68)return 'san bernardino';
+  if(la>34.82)return 'kern';
+  if(la>33.9&&lo<(la<34.35?-118.63-(34.35-la)*0.9:-118.63-(la-34.35)*0.55))return 'ventura';
+  if(lo>-118.95&&la>33.7)return 'los angeles';
   return null;}
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=85;
+const APPV=86;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
