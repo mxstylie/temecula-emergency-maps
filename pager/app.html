@@ -54,7 +54,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.29</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.30</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -79,6 +79,8 @@
     </div>
     <label>Clock</label>
     <div class="row"><button class="btn" id="fastTime">Jump time +10 min</button><button class="btn" id="resetAll">Factory reset all (test setup)</button></div>
+    <label>Other pagers (Tobi, Mom) run in the background and keep sending</label>
+    <div class="row"><button class="btn" id="showOthers">Show Tobi &amp; Mom pagers</button></div>
     <h2 style="margin-top:14px">LoRa air log</h2>
     <div class="air" id="air"></div>
   </aside>
@@ -696,7 +698,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.29", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.30", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -868,6 +870,11 @@ world.devices = [A, B, P3];
 // Pre-set so testing doesn't start with setup every time (use "Factory reset" to test setup itself)
 [[A, 'Levi'], [B, 'Tobi'], [P3, 'Mom']].forEach(([p, n], i) => { p.myName = n; p.familyCode = '1111'; p.setupRequired = false; p.page = PAGE_CHAT; p.loadMessages(); setTimeout(() => p.sendHello(true), 800 + i * 900); });
 buildPager(A, 0); buildPager(B, 1); buildPager(P3, 2);
+// One pager on screen (Levi); the other two keep running hidden
+let othersShown = false;
+function showOthers(on) { othersShown = on; B.el.style.display = on ? '' : 'none'; P3.el.style.display = on ? '' : 'none'; document.getElementById('showOthers').textContent = on ? 'Hide Tobi & Mom pagers' : 'Show Tobi & Mom pagers'; try { localStorage.setItem('fc_showOthers', on ? '1' : '0'); } catch (e) {} }
+document.getElementById('showOthers').onclick = () => showOthers(!othersShown);
+try { showOthers(localStorage.getItem('fc_showOthers') === '1'); } catch (e) { showOthers(false); }
 document.addEventListener('click', e => { const v = e.target.closest && e.target.closest('.voice'); if (!v) return; const pg = world.devices.find(d => d.el.contains(v)); if (pg) pg.playVoice(pg.msgs[+v.dataset.i]); });
 focus(A);
 
