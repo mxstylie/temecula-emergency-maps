@@ -294,7 +294,7 @@ body.offonly #tabbar{grid-template-columns:repeat(2,1fr)!important}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b><span class="sub">GPS turns off after each fix</span></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 84 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 85 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -526,7 +526,7 @@ function showIntro(){const pop=document.getElementById('pop');sel=null;if(ly.cla
    '<p class="lead">Tap any icon on the map to see what it is and how far away it is.</p><button id="introok" class="pri">Got it</button>';
   pop.style.display='block';pop.scrollTop=0;document.getElementById('introok').onclick=()=>{try{localStorage.setItem('seenIntro','1')}catch(e){}pop.style.display='none';draw();};}
 document.getElementById('helpbtn').onclick=showIntro;
-try{if(!localStorage.getItem('seenIntro'))setTimeout(showIntro,600);}catch(e){}
+
 
 {const tb=document.createElement('nav');tb.id='tabbar';document.body.appendChild(tb);
  const put=(id,ic,lab)=>{const b=document.getElementById(id);b.innerHTML='<span class="bdg">'+ic+'</span><span>'+lab+'</span>';tb.appendChild(b);};
@@ -829,7 +829,7 @@ document.body.classList.remove('noui');new MutationObserver(()=>{if(document.bod
 
 
 // ---------- all map items in one "Map items" section ----------
-{const d=document.querySelector('#lay details.more');if(d){const s=d.querySelector('summary');s.innerHTML='<span class="mit"><b>Map items</b><span class="mis">Hospitals, gas, stores and more. Tap to choose.</span></span>';
+{const d=document.querySelector('#lay details.more');if(d){const s=d.querySelector('summary');s.innerHTML='<span class="mit"><b>Map items</b></span>';
   const h=[...document.querySelectorAll('#lay .dh')].find(x=>/Show on the map/i.test(x.textContent));
   const move=[];let n=h?h.nextElementSibling:null;while(n&&n!==d){if(n.tagName==='LABEL')move.push(n);n=n.nextElementSibling;}
   for(let i=move.length-1;i>=0;i--)s.after(move[i]);if(h)h.remove();}}
@@ -1006,7 +1006,7 @@ function mapsSheet(){const rows=MAPS.map(m=>'<div class="row stat"><span class="
   const pop=openPop('<h3>Maps on this phone</h3>'+
     (window.__BASE?'<div class="row stat"><span class="rt"><b>Temecula and Southern California</b><span class="sub">Comes with the app · about 12 MB</span></span><button class="mgo" id="scgo">Show</button><button class="mdel" id="scdel">Delete</button></div>'
      :'<div class="row stat"><span class="rt"><b>Temecula and Southern California</b><span class="sub">Not on this phone · about 12 MB</span></span><button class="mgo" id="scget">Download</button></div>')+rows+
-    '<button id="maddbtn" class="pri">Download a new map</button><p class="lead">Needs internet to download. After that it works with no cell service.</p>');
+    '<button id="maddbtn" class="pri">Download a new map</button>');
   pop.querySelector('#maddbtn').onclick=addMapSheet;
   const sg=pop.querySelector('#scgo');if(sg)sg.onclick=()=>{pop.style.display='none';document.body.classList.remove('popopen');follow=false;z=10;setCenter(33.4936,-117.1484);draw();};
   const sd=pop.querySelector('#scdel');if(sd)sd.onclick=async()=>{if(!confirm('Delete the Temecula and Southern California map from this phone?\nYou would need internet to download it again.'))return;
@@ -1020,21 +1020,21 @@ function addMapSheet(){const pop=openPop('<h3>Download a new map</h3>'+
    '<label class="mlab" for="mzip">Zip code</label><input id="mzip" class="minp" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="92592" autocomplete="postal-code">'+
    '<label class="mlab">How far around it</label><div class="seg" id="mrad"><button data-r="5">5 mi</button><button data-r="10" class="on">10 mi</button><button data-r="15">15 mi</button><button data-r="20">20 mi</button></div>'+
    '<p class="lead" id="mest"></p><button id="mgo" class="pri">Download</button><p class="lead" id="mmsg"></p>');
-  let r=10;const est=()=>{const n=tilesAround(33.5,-117,r,14).length;pop.querySelector('#mest').textContent='Downloads up to '+mb(n*130000)+' in a big city, much less in small towns. Wi-Fi is best.';};est();
+  let r=10;const est=()=>{const n=tilesAround(33.5,-117,r,14).length;pop.querySelector('#mest').textContent='Up to '+mb(n*130000);};est();
   pop.querySelectorAll('#mrad button').forEach(b=>b.onclick=()=>{r=+b.dataset.r;pop.querySelectorAll('#mrad button').forEach(q=>q.classList.toggle('on',q===b));est();});
   const zi=pop.querySelector('#mzip');setTimeout(()=>zi.focus(),50);
   pop.querySelector('#mgo').onclick=async()=>{const zip=zi.value.trim();const msg=pop.querySelector('#mmsg');
     if(!/^\d{5}$/.test(zip)){msg.textContent='Type a 5-digit zip code.';zi.focus();return;}
     if(!navigator.onLine){msg.textContent='No internet right now. Connect to Wi-Fi or cell data, then try again.';return;}
-    const pp=openPop('<h3>Downloading map</h3><p class="lead" id="mpt">Finding '+zip+'…</p><div class="meter"><i id="mbar"></i></div><p class="lead">Keep the app open until it finishes.</p><button id="mstop" class="row dng">Cancel</button>');
+    const pp=openPop('<h3>Downloading map</h3><p class="lead" id="mpt">Finding '+zip+'…</p><div class="meter"><i id="mbar"></i></div><button id="mstop" class="row dng">Cancel</button>');
     pp.querySelector('#mstop').onclick=()=>{if(DLRUN)DLRUN.stop=true;mapsSheet();};
     try{const m=await downloadMap(zip,r,(d,n,b)=>{const t=document.getElementById('mpt'),bar=document.getElementById('mbar');if(t)t.textContent='Downloading… '+Math.round(d/n*100)+'% ('+mb(b)+')';if(bar)bar.style.width=(d/n*100)+'%';});
       if(!m)return;MAPS.push(m);mergeMap(m.data,m);noMapHint();follow=false;if(z<11.5)z=11.5;setCenter(m.la,m.lo);draw();chime('join');
-      const dn=openPop('<h3>Map saved</h3><p class="lead"><b>'+esc(m.name)+'</b>, '+m.mi+' miles around, is on this phone now. It works with no cell service.</p><button id="mok" class="pri">Show it</button>');
+      const dn=openPop('<h3>Map saved</h3><p class="lead"><b>'+esc(m.name)+'</b>, '+m.mi+' miles around.</p><button id="mok" class="pri">Show it</button>');
       dn.querySelector('#mok').onclick=()=>{dn.style.display='none';document.body.classList.remove('popopen');draw();};}
     catch(e){openPop('<h3>Could not download</h3><p class="lead">'+(e.message==='zip'?'That zip code was not found. Check it and try again.':'The internet connection dropped. Connect to Wi-Fi and try again.')+'</p><button id="mretry" class="pri">Try again</button>').querySelector('#mretry').onclick=addMapSheet;}};}
 async function getSocal(){if(!navigator.onLine){openPop('<h3>No internet right now</h3><p class="lead">Connect to Wi-Fi or cell data, then try again.</p>');return;}
-  const pp=openPop('<h3>Downloading map</h3><p class="lead" id="scpt">Temecula and Southern California…</p><div class="meter"><i id="scbar"></i></div><p class="lead">Keep the app open until it finishes.</p>');
+  const pp=openPop('<h3>Downloading map</h3><p class="lead" id="scpt">Temecula and Southern California…</p><div class="meter"><i id="scbar"></i></div>');
   try{const r=await fetch('socal.js?c='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const tot=12200000;const rd=r.body.getReader();const parts=[];let got=0;
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const p=Math.min(100,got/tot*100);const t=document.getElementById('scpt'),bar=document.getElementById('scbar');if(t)t.textContent='Downloading… '+Math.round(p)+'% ('+mb(got)+')';if(bar)bar.style.width=p+'%';}
     const c=await caches.open('tem-maps');await c.put('socal.js',new Response(new Blob(parts),{headers:{'Content-Type':'text/javascript'}}));try{localStorage.setItem('socal','1')}catch(e){}
@@ -1042,7 +1042,7 @@ async function getSocal(){if(!navigator.onLine){openPop('<h3>No internet right n
   catch(e){openPop('<h3>Could not download</h3><p class="lead">The internet connection dropped. Connect to Wi-Fi and try again.</p>');}}
 // keep the built-in map saved for offline if it's on
 if(window.__BASE){(async()=>{try{const c=await caches.open('tem-maps');if(!(await c.match('socal.js'))&&navigator.onLine){const r=await fetch('socal.js',{cache:'no-store'});if(r.ok)await c.put('socal.js',r);}}catch(e){}})();}
-{const help=document.getElementById('helpbtn');if(help){const b=document.createElement('button');b.id='mapsbtn';b.className='row nav';b.innerHTML='<span class="rt"><b>Maps on this phone</b><span class="sub">Download a new area or delete one</span></span>';
+{const help=document.getElementById('helpbtn');if(help){const b=document.createElement('button');b.id='mapsbtn';b.className='row nav';b.innerHTML='<span class="rt"><b>Maps on this phone</b></span>';
   b.onclick=()=>{if(ly.classList.contains('open'))lb.onclick();mapsSheet();};const sv=document.querySelector('#lay label.svl');if(sv)sv.parentNode.insertBefore(b,sv);else help.parentNode.insertBefore(b,help);}}
 loadMaps();
 
@@ -1085,12 +1085,12 @@ async function deleteSat(id){const a=SAREAS.find(q=>q.id===id);if(!a)return;cons
   for(const k of satTiles(a.la,a.lo,a.mi))if(!keep.has(k)){try{await SDB.del(k);}catch(e){}}
   await SDB.delArea(id);SAREAS=SAREAS.filter(q=>q.id!==id);SMEM.clear();draw();}
 function satArea(mi,la){const n=satTiles(la||33.5,-117,mi).length;return n;}
-function satSheet(){const pop=openPop('<h3>Save satellite photos</h3><p class="lead">Saves photos for an area so they show with no internet.</p>'+
+function satSheet(){const pop=openPop('<h3>Save satellite photos</h3>'+
    '<label class="mlab" for="szip">Zip code</label><input id="szip" class="minp" inputmode="numeric" maxlength="5" placeholder="92592">'+
-   '<button id="shere" class="row nav"><span class="rt"><b>Or use the middle of the map</b><span class="sub">Saves around the spot the map is showing now</span></span></button>'+
+   '<button id="shere" class="row nav"><span class="rt"><b>Or use the middle of the map</b></span></button>'+
    '<label class="mlab">How far around it</label><div class="seg" id="srad"><button data-r="3">3 mi</button><button data-r="5" class="on">5 mi</button><button data-r="10">10 mi</button><button data-r="15">15 mi</button></div>'+
    '<p class="lead" id="sest"></p><button id="sgo" class="pri">Save photos</button><p class="lead" id="smsg"></p>');
-  let r=5,useHere=false;const est=()=>{const n=satArea(r);pop.querySelector('#sest').textContent='About '+mb(n*26000)+'. Wi-Fi is best.';};est();
+  let r=5,useHere=false;const est=()=>{const n=satArea(r);pop.querySelector('#sest').textContent='About '+mb(n*26000);};est();
   pop.querySelectorAll('#srad button').forEach(b=>b.onclick=()=>{r=+b.dataset.r;pop.querySelectorAll('#srad button').forEach(q=>q.classList.toggle('on',q===b));est();});
   const zi=pop.querySelector('#szip');zi.oninput=()=>{useHere=false;pop.querySelector('#shere').classList.remove('on');};
   pop.querySelector('#shere').onclick=()=>{useHere=true;zi.value='';pop.querySelector('#shere').classList.add('on');pop.querySelector('#smsg').textContent='Using the middle of the map.';};
@@ -1098,7 +1098,7 @@ function satSheet(){const pop=openPop('<h3>Save satellite photos</h3><p class="l
     if(!useHere&&!/^\d{5}$/.test(zip)){msg.textContent='Type a 5-digit zip code, or tap "use the middle of the map".';return;}
     if(!navigator.onLine){msg.textContent='No internet right now. Connect to Wi-Fi or cell data, then try again.';return;}
     let where;if(useHere){const c=centerLL();where={la:c[0],lo:c[1],name:'Map area '+c[0].toFixed(3)+', '+c[1].toFixed(3)};}else{where=await zipLookup(zip);if(!where){msg.textContent='That zip code was not found.';return;}where.name=zip+' · '+where.name;}
-    const pp=openPop('<h3>Saving photos</h3><p class="lead" id="spt">Starting…</p><div class="meter"><i id="sbar"></i></div><p class="lead">Keep the app open until it finishes.</p><button id="sstop" class="row dng">Cancel</button>');
+    const pp=openPop('<h3>Saving photos</h3><p class="lead" id="spt">Starting…</p><div class="meter"><i id="sbar"></i></div><button id="sstop" class="row dng">Cancel</button>');
     pp.querySelector('#sstop').onclick=()=>{if(SRUN)SRUN.stop=true;mapsSheet();};
     try{const a=await saveSat(where.name,where.la,where.lo,r,(d,n,b)=>{const t=document.getElementById('spt'),bar=document.getElementById('sbar');if(t)t.textContent='Saving… '+Math.round(d/n*100)+'% ('+mb(b)+')';if(bar)bar.style.width=(d/n*100)+'%';});
       if(!a)return;setSat(true);follow=false;if(z<13)z=13;setCenter(a.la,a.lo);draw();chime('join');
@@ -1108,11 +1108,11 @@ function satSheet(){const pop=openPop('<h3>Save satellite photos</h3><p class="l
 function centerLL(){const s=256*2**z,lo=cxp/s*360-180,n=Math.PI-2*Math.PI*cyp/s;return [180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))),lo];}
 function setSat(on){SATON=window.SATON=on;try{localStorage.setItem('sat',on?'1':'0')}catch(e){}document.body.classList.toggle('sat',on);const c=document.getElementById('satchk');if(c)c.checked=on;draw();}
 // Menu switch + list in "Maps on this phone"
-{const mbtn=document.getElementById('mapsbtn');if(mbtn){const l=document.createElement('label');l.className='svl';l.innerHTML='<input type="checkbox" id="satchk"><span class="rt"><b>Satellite photos</b><span class="sub">Real photos under the map</span></span>';
+{const mbtn=document.getElementById('mapsbtn');if(mbtn){const l=document.createElement('label');l.className='svl';l.innerHTML='<input type="checkbox" id="satchk"><span class="rt"><b>Satellite photos</b></span>';
   mbtn.parentNode.insertBefore(l,mbtn.nextSibling);const c=l.querySelector('input');c.checked=SATON;c.onchange=()=>setSat(c.checked);}}
 {const _ms=mapsSheet;mapsSheet=function(){_ms();const pop=document.getElementById('pop');const add=pop.querySelector('#maddbtn');if(!add)return;
   const rows=SAREAS.map(a=>'<div class="row stat"><span class="rt"><b>Satellite photos · '+esc(a.name)+'</b><span class="sub">'+a.mi+' miles around · '+mb(a.bytes)+'</span></span><button class="mgo" data-sgo="'+a.id+'">Show</button><button class="mdel" data-sdel="'+a.id+'">Delete</button></div>').join('');
-  add.insertAdjacentHTML('beforebegin',rows);add.insertAdjacentHTML('afterend','<button id="saddbtn" class="row nav"><span class="rt"><b>Save satellite photos</b><span class="sub">So photos show with no internet</span></span></button>');
+  add.insertAdjacentHTML('beforebegin',rows);add.insertAdjacentHTML('afterend','<button id="saddbtn" class="row nav"><span class="rt"><b>Save satellite photos</b></span></button>');
   pop.querySelector('#saddbtn').onclick=satSheet;
   pop.querySelectorAll('[data-sgo]').forEach(b=>b.onclick=()=>{const a=SAREAS.find(q=>q.id===b.dataset.sgo);if(!a)return;pop.style.display='none';document.body.classList.remove('popopen');setSat(true);follow=false;if(z<13)z=13;setCenter(a.la,a.lo);draw();});
   pop.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{const a=SAREAS.find(q=>q.id===b.dataset.sdel);if(!a)return;if(!confirm('Delete the saved satellite photos for "'+a.name+'"?'))return;await deleteSat(a.id);mapsSheet();});};}
@@ -1134,7 +1134,7 @@ function neFor(p){const kind=p.poi==='police'?'police':p.poi==='fire'?'fire':nul
 window.POIEXTRA=p=>{const e=neFor(p);if(!e)return '';const tel=e.number.replace(/[^\d+]/g,'');
   return '<div class="nebox"><div class="nel">Non-emergency</div><a class="nenum" href="tel:'+tel+'">'+esc(e.number)+'</a><div class="nes">'+esc(e.agency)+(e.type==='business'?' · office hours line':'')+(e.guess?' · serves '+esc(e.guess.replace(/\b\w/g,c=>c.toUpperCase())):'')+'</div><div class="nes">Emergency? Call <b>911</b>.</div></div>';};
 
-const APPV=84;
+const APPV=85;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
@@ -1152,7 +1152,7 @@ const APPV=84;
 
 // ---------- offline only: nothing that needs internet or cell service to use ----------
 {document.body.classList.add('offonly');
- for(const id of ['share','addpin','setname'])(document.getElementById(id)||{}).remove?.();
+ for(const id of ['share','addpin','setname','helpbtn'])(document.getElementById(id)||{}).remove?.();
  try{window.removeEventListener('hashchange',readHash);}catch(e){}
  readHash=function(){if(location.hash)history.replaceState(null,'',location.pathname);};
  PINS=[];
