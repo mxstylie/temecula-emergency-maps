@@ -14,31 +14,36 @@
   header h1 { font-size:17px; margin:0; font-weight:600; }
   header .hint { color:var(--dim); font-size:13px; }
   html, body { overflow:auto; }
-  #pagers { display:grid !important; grid-template-columns:1fr 1fr; gap:30px !important; }
+  #pagers { display:flex !important; flex-direction:column; align-items:center; gap:40px !important; }
   main { display:flex; flex-wrap:wrap; gap:26px; padding:22px; justify-content:center; align-items:flex-start; }
-  .pager { background:linear-gradient(#a3a6ab,#8d9095); border-radius:22px; padding:18px 22px 22px; width:560px; box-shadow:0 20px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25); border:1px solid #6f7378; position:relative; outline:2px solid transparent; }
-  .pager.focused { outline-color:var(--accent); }
-  .pager .name { position:absolute; top:-12px; left:26px; background:#2b2e33; color:#fff; border:1px solid #111; font-size:12px; font-weight:600; padding:3px 10px; border-radius:10px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; color:#2b2e33; font-size:12px; }
-  .topbar .focus-note { color:#7a3d00; font-weight:600; }
-  .screenwrap { display:flex; gap:14px; align-items:stretch; }
-  .screen { width:480px; height:222px; background:#101418; border-radius:6px; overflow:hidden; position:relative; border:6px solid #15171a; outline:3px solid #2a2d31; box-shadow:inset 0 0 20px rgba(0,0,0,.8); flex:none; user-select:none; }
+  .pager { position:relative; width:680px; height:530px; margin-top:150px; border-radius:34px; background:linear-gradient(170deg,#a7aaaf,#8f9297 60%,#85888d); box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -3px 0 rgba(0,0,0,.3); border:1px solid #6b6f74; outline:none; }
+  .pager .ant { position:absolute; bottom:100%; background:linear-gradient(90deg,#1b1d20,#34373b 45%,#1b1d20); border:1px solid #0d0e10; border-radius:8px 8px 3px 3px; box-shadow:0 0 0 1px rgba(255,255,255,.06) inset; }
+  .pager .ant.l { left:38px; width:26px; height:150px; margin-bottom:-6px; }
+  .pager .ant.l::before, .pager .ant.l::after { content:''; position:absolute; left:6px; right:6px; height:10px; background:#0e0f11; border-radius:2px; }
+  .pager .ant.l::before { top:34px; } .pager .ant.l::after { top:84px; }
+  .pager .ant.r { right:40px; width:40px; height:170px; margin-bottom:-6px; border-radius:10px 10px 4px 4px; }
+  .pager .ant .hinge { position:absolute; left:-4px; right:-4px; bottom:-10px; height:20px; background:#2b2e32; border-radius:6px; border:1px solid #111; }
+  .pager .grille { position:absolute; left:28px; top:30px; width:52px; height:118px; background-image:radial-gradient(#4a4d52 1.6px, transparent 1.8px); background-size:8px 8px; opacity:.9; }
+  .pager .brand { position:absolute; left:30px; top:154px; font-size:10px; letter-spacing:1px; color:#4a4d52; font-weight:700; }
+  .pager .screenwrap { position:absolute; left:96px; top:26px; display:block; }
+  .screen { width:480px; height:222px; background:#101418; border-radius:5px; overflow:hidden; position:relative; border:7px solid #141618; outline:2px solid #2b2e32; box-shadow:inset 0 0 20px rgba(0,0,0,.8), 0 2px 6px rgba(0,0,0,.35); flex:none; user-select:none; }
   .screen .inner { position:absolute; inset:0; font-family:Montserrat, sans-serif; }
   .abs { position:absolute; white-space:pre-wrap; line-height:1.2; }
-  .knob { width:46px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
-  .knob .wheel { width:38px; height:120px; background:linear-gradient(#3a3d42,#1f2226); border-radius:20px; border:1px solid #111; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:6px 0; cursor:ns-resize; }
-  .knob button { background:#2b2e33; color:#eee; border:1px solid #111; border-radius:8px; width:34px; height:30px; cursor:pointer; font-size:14px; }
-  .knob button:hover { background:#3a3e44; }
-  .knob .press { width:38px; height:38px; border-radius:50%; font-size:11px; background:linear-gradient(#ffa040,#e07a10); color:#2a1600; border-color:#a85a08; font-weight:600; }
-  .keys { margin-top:8px; display:grid; grid-template-columns:repeat(10, 1fr); gap:5px; }
-  .key { background:linear-gradient(#3a3d42,#26282c); border:1px solid #141517; border-radius:9px; color:#f2f2f2; box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 1px 2px rgba(0,0,0,.5); font-size:14px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; font-family:Montserrat, sans-serif; }
-  .key:hover { background:#45484e; }
+  .knob { position:absolute; left:602px; top:34px; width:46px; display:block; }
+  .knob .wheel { width:26px; height:92px; margin-left:10px; border-radius:7px; border:1px solid #0e0f11; background:repeating-linear-gradient(180deg,#45484d 0 5px,#1e2023 5px 8px); box-shadow:0 1px 3px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05); cursor:pointer; }
+  .knob .wheel span { display:none; }
+  .knob .press { display:none; }
+  .pager .back { position:absolute; left:606px; top:206px; width:36px; height:36px; border-radius:50%; background:linear-gradient(#3a3d42,#23252a); border:1px solid #121315; color:#eee; font-size:15px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .pager .back:hover { background:#45484e; }
+  .keys { position:absolute; left:72px; top:286px; width:540px; display:grid; grid-template-columns:repeat(10, 1fr); gap:10px 8px; }
+  .key { background:linear-gradient(#3b3e43,#25272b); border:1px solid #121315; border-radius:18px; color:#f4f4f4; font-size:14px; font-weight:600; height:36px; cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; font-family:Montserrat, sans-serif; box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 2px 3px rgba(0,0,0,.45); }
+  .key:hover { background:#474a50; }
   .key:active { transform:translateY(1px); }
-  .key small { position:absolute; top:2px; right:4px; font-size:9px; color:#ffb060; }
+  .key small { position:absolute; top:2px; right:7px; font-size:9px; color:#ff9a3c; font-weight:700; }
   .key.wide { grid-column:span 2; }
-  .key.space { grid-column:span 4; }
-  .key.mod { color:#ffb060; font-size:11px; }
-  .key.on { background:#7a4a10; border-color:#ffb060; }
+  .key.space { grid-column:4 / span 4; height:26px; margin-top:4px; background:linear-gradient(#ffa63f,#e4780f); border-color:#a85a08; color:#4a2600; font-size:11px; border-radius:14px; }
+  .key.mod { color:#ff9a3c; font-size:11px; }
+  .key.on { background:#7a4a10; border-color:#ff9a3c; }
   .side { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px; width:360px; font-size:13px; }
   .side h2 { font-size:14px; margin:0 0 10px; font-weight:600; }
   .side label { display:block; color:var(--dim); margin:8px 0 3px; }
@@ -54,8 +59,8 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.30</span></h1>
-  <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.32</span></h1>
+  <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or click the knob = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
   <div id="pagers" style="display:flex;flex-direction:column;gap:30px;"></div>
@@ -477,7 +482,7 @@ class Pager {
     }
     inner.innerHTML = h;
     this.el.querySelector('.screen').style.filter = this.screenOff ? 'brightness(0.08)' : `brightness(${this.dimmed ? 0.6 : 0.7 + this.brightness/16*0.3})`;
-    this.el.querySelector('.focus-note').textContent = this.screenOff ? 'screen OFF (battery saver) - press any key' : this.dimmed ? 'screen dimmed (idle) - press any key' : (focused === this ? 'your keyboard types here' : 'click to use');
+    this.noteEl.textContent = this.screenOff ? 'screen OFF (battery saver) - press any key' : this.dimmed ? 'screen dimmed (idle) - press any key' : (focused === this ? 'your keyboard types here' : 'click to use');
     this.dirty = false;
   }
   drawChat() {
@@ -698,7 +703,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.30", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.32", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -770,19 +775,18 @@ function buildPager(p, idx) {
   const el = document.createElement('div');
   el.className = 'pager'; p.el = el;
   el.innerHTML = `
-    <div class="name">${p.label}</div>
-    <div class="topbar"><span>LILYGO T-Lora Pager · 915 MHz · 480×222</span><span class="focus-note"></span></div>
+    <div class="ant l"><div class="hinge"></div></div><div class="ant r"><div class="hinge"></div></div>
+    <div class="grille"></div><div class="brand">LILYGO</div>
     <div class="screenwrap">
       <div class="screen"><div class="inner"></div></div>
-      <div class="knob">
-        <button class="kup" title="Turn knob up">&#9650;</button>
-        <div class="wheel" title="Mouse-wheel here to turn the knob"><span style="color:#6c7784;font-size:10px">&#8942;</span><span style="color:#6c7784;font-size:10px">&#8942;</span><span style="color:#6c7784;font-size:10px">&#8942;</span></div>
-        <button class="kdown" title="Turn knob down">&#9660;</button>
-        <button class="press" title="Press knob = send / choose">press</button>
-      </div>
     </div>
-    <div class="help" style="margin-top:8px;color:#2b2e33;font-size:12px">Knob <b>press</b> = send / choose &nbsp;·&nbsp; ▲▼ = move &nbsp;·&nbsp; ⏎ Enter = next tab</div>
+    <div class="knob">
+        <div class="wheel" title="Mouse-wheel = turn knob, click = press knob"><span style="color:#6c7784;font-size:10px">&#8942;</span><span style="color:#6c7784;font-size:10px">&#8942;</span><span style="color:#6c7784;font-size:10px">&#8942;</span></div>
+        <button class="press" title="Press knob"></button>
+    </div>
+    <button class="back" title="Back">&#9664;</button>
     <div class="keys"></div>`;
+  const note = document.createElement('div'); note.className = 'focus-note'; note.style.cssText = 'margin:8px 0 0 0;text-align:center;font-size:12px;color:var(--dim);min-height:16px'; p.noteEl = note;
   const keys = el.querySelector('.keys');
   const renderKeys = () => {
     keys.innerHTML = '';
@@ -808,14 +812,12 @@ function buildPager(p, idx) {
     }));
     const sp = document.createElement('button'); sp.className = 'key space'; sp.textContent = 'space'; sp.title = 'Space (on the real pager: hold = symbols)';
     sp.onclick = () => { focus(p); p.onKey(' '); };
-    const pad1 = document.createElement('div'); pad1.style.gridColumn = 'span 3';
-    const pad2 = document.createElement('div'); pad2.style.gridColumn = 'span 3';
-    keys.appendChild(pad1); keys.appendChild(sp); keys.appendChild(pad2);
+    keys.appendChild(sp);
   };
   p.renderKeys = renderKeys; renderKeys();
-  el.querySelector('.kup').onclick = () => { focus(p); p.onKnob(-1, false); };
-  el.querySelector('.kdown').onclick = () => { focus(p); p.onKnob(1, false); };
   el.querySelector('.press').onclick = () => { focus(p); p.onKnob(0, true); };
+  el.querySelector('.wheel').onclick = () => { focus(p); p.onKnob(0, true); };
+  el.querySelector('.back').onclick = () => { focus(p); p.onKey('\b'); };
   el.querySelector('.wheel').addEventListener('wheel', e => { e.preventDefault(); focus(p); p.onKnob(e.deltaY > 0 ? 1 : -1, false); }, { passive:false });
   el.addEventListener('mousedown', () => focus(p));
   el.querySelector('.screen').addEventListener('pointerdown', e => {
@@ -828,11 +830,11 @@ function buildPager(p, idx) {
     const pg = +t.dataset.page; if (p.setupRequired && pg !== PAGE_SETUP) { p.setStatus('Finish setup first (name + family code)'); return; }
     p.page = pg; p.closeMenus(); if (pg === PAGE_SETUP) { p.setupField = 0; p.setupName = p.myName; p.setupCode = p.familyCode; } p.touchInput(); p.dirty = true;
   });
-  document.getElementById('pagers').appendChild(el);
+  const wrap = document.createElement('div'); p.wrapEl = wrap; wrap.appendChild(el); wrap.appendChild(note); document.getElementById('pagers').appendChild(wrap);
 }
 function focus(p) {
   focused = p;
-  world.devices.forEach(d => { d.el.classList.toggle('focused', d === p); d.el.querySelector('.focus-note').textContent = d === p ? 'your keyboard types here' : 'click to use'; });
+  world.devices.forEach(d => { d.el.classList.toggle('focused', d === p); d.noteEl.textContent = d === p ? 'your keyboard types here' : 'click to use'; });
 }
 let spaceTimer = null, spacePager = null;
 function flushSpace() { if (spaceTimer) { clearTimeout(spaceTimer); spaceTimer = null; if (spacePager) spacePager.onKey(' '); } }
@@ -872,7 +874,7 @@ world.devices = [A, B, P3];
 buildPager(A, 0); buildPager(B, 1); buildPager(P3, 2);
 // One pager on screen (Levi); the other two keep running hidden
 let othersShown = false;
-function showOthers(on) { othersShown = on; B.el.style.display = on ? '' : 'none'; P3.el.style.display = on ? '' : 'none'; document.getElementById('showOthers').textContent = on ? 'Hide Tobi & Mom pagers' : 'Show Tobi & Mom pagers'; try { localStorage.setItem('fc_showOthers', on ? '1' : '0'); } catch (e) {} }
+function showOthers(on) { othersShown = on; B.wrapEl.style.display = on ? '' : 'none'; P3.wrapEl.style.display = on ? '' : 'none'; document.getElementById('showOthers').textContent = on ? 'Hide Tobi & Mom pagers' : 'Show Tobi & Mom pagers'; try { localStorage.setItem('fc_showOthers', on ? '1' : '0'); } catch (e) {} }
 document.getElementById('showOthers').onclick = () => showOthers(!othersShown);
 try { showOthers(localStorage.getItem('fc_showOthers') === '1'); } catch (e) { showOthers(false); }
 document.addEventListener('click', e => { const v = e.target.closest && e.target.closest('.voice'); if (!v) return; const pg = world.devices.find(d => d.el.contains(v)); if (pg) pg.playVoice(pg.msgs[+v.dataset.i]); });
