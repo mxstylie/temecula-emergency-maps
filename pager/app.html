@@ -34,7 +34,7 @@
   .key.mod { color:#ff9a3c; font-size:11px; }
   .key.space { color:#4a2600; font-size:11px; text-shadow:none; }
   .key.on { background:rgba(255,154,60,.35); }
-  .side { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px; width:360px; font-size:13px; }
+  .side { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px; width:360px; font-size:13px; position:sticky; top:12px; align-self:flex-start; }
   .side h2 { font-size:14px; margin:0 0 10px; font-weight:600; }
   .side label { display:block; color:var(--dim); margin:8px 0 3px; }
   .side input[type=range] { width:100%; }
@@ -49,7 +49,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.35</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.36</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or click the knob = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -316,6 +316,7 @@ class Pager {
   onKey(c) { if (c === '\n' && SWAP_ENTER_KNOB) { this.knobPressRaw(); return; } this.onKeyRaw(c); }
   knobPress() { if (SWAP_ENTER_KNOB) this.onKeyRaw('\n'); else this.knobPressRaw(); }
   onKeyRaw(c) {
+    if (this.screenOff) { this.touchInput(); return; }   // first key only wakes the screen
     this.touchInput(); this.dirty = true;
     if (this.followAsk) {
       const m = this.findMember(this.followAsk.id); m.name = this.followAsk.name;
@@ -395,6 +396,7 @@ class Pager {
     }
   }
   knobPressRaw() {   // "next tab" action
+    if (this.screenOff) { this.touchInput(); return; }
     this.touchInput(); this.dirty = true;
     if (this.page === PAGE_SETUP) {
       if (this.setupRequired) { this.setupField = this.setupField ? 0 : 1; return; }
@@ -406,6 +408,7 @@ class Pager {
   closeMenus() { this.layerOpen = false; this.quickOpen = false; this.setOpen = false; this.famMenuOpen = false; }
   onKnob(diff, click) {
     if (!diff && !click) return;
+    if (this.screenOff) { this.touchInput(); return; }
     this.touchInput(); this.dirty = true;
     if (click) { this.knobPress(); return; }
     const n = this.msgs.length;
@@ -693,7 +696,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.35", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.36", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -861,8 +864,10 @@ buildPager(A, 0); buildPager(B, 1); buildPager(P3, 2);
 let othersShown = false;
 function showOthers(on) { othersShown = on; B.wrapEl.style.display = on ? '' : 'none'; P3.wrapEl.style.display = on ? '' : 'none'; document.getElementById('showOthers').textContent = on ? 'Hide Tobi & Mom pagers' : 'Show Tobi & Mom pagers'; try { localStorage.setItem('fc_showOthers', on ? '1' : '0'); } catch (e) {} }
 document.getElementById('showOthers').onclick = () => showOthers(!othersShown);
-function fitPager() { const k = Math.min(1, (window.innerHeight - 150) / SHELL.img[1], (window.innerWidth - 420) / SHELL.img[0]); document.querySelectorAll('.pagerwrap').forEach(w => { w.style.transform = `scale(${k})`; w.style.height = SHELL.img[1] * k + 'px'; w.style.width = SHELL.img[0] * k + 'px'; }); }
-window.addEventListener('resize', fitPager); fitPager();
+function fitPager() { const k = Math.min(1, (window.innerWidth - 440) / SHELL.img[0]); document.querySelectorAll('.pagerwrap').forEach(w => { w.style.transform = `scale(${k})`; w.style.height = SHELL.img[1] * k + 'px'; w.style.width = SHELL.img[0] * k + 'px'; }); return k; }
+window.addEventListener('resize', fitPager); const fitK = fitPager();
+// start with the pager body (not the antenna tips) at the top of the window
+setTimeout(() => { const body = A.el.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + body.top + 460 * fitK - 12 }); }, 50);
 try { showOthers(localStorage.getItem('fc_showOthers') === '1'); } catch (e) { showOthers(false); }
 document.addEventListener('click', e => { const v = e.target.closest && e.target.closest('.voice'); if (!v) return; const pg = world.devices.find(d => d.el.contains(v)); if (pg) pg.playVoice(pg.msgs[+v.dataset.i]); });
 focus(A);
