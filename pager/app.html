@@ -54,7 +54,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.23</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.24</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -88,7 +88,8 @@
 // ======================= Shared constants (mirror of firmware) =======================
 const W = 480, H = 222;
 const FC_NAME_MAX = 12, FC_TEXT_MAX = 160;
-const MT_TEXT = 1, MT_POS = 2, MT_SOS = 3, MT_ACK = 4, MT_FOLLOW_REQ = 5, MT_FOLLOW_OK = 6, MT_FOLLOW_STOP = 7, MT_HELLO = 8;
+const MT_TEXT = 1, MT_POS = 2, MT_SOS = 3, MT_ACK = 4, MT_FOLLOW_REQ = 5, MT_FOLLOW_OK = 6, MT_FOLLOW_STOP = 7, MT_HELLO = 8, MT_VOICE = 9;
+const VOICE_MAX_S = 10, VOICE_HOLD_MS = 600;
 const FOLLOW_INTERVAL_MS = 60 * 1000;
 const SWAP_ENTER_KNOB = true;   // true: knob press = select/send, Enter key = next tab
 const PAGE_CHAT = 0, PAGE_FAMILY = 1, PAGE_MAP = 2, PAGE_ME = 3, PAGE_SETUP = 4, PAGE_COUNT = 5;
@@ -211,6 +212,27 @@ class Pager {
   }
   onTxDone(msg) { this.txCount++; if (msg) { msg.sent = true; } this.dirty = true; }
   sendFollow(type, memberId) { const f = this.fillCommon(type); f.text = memberId.toString(16); f.pos = null; this.queue(f, null); }
+  // ---- voice notes (push-to-talk: hold SPACE in chat) ----
+  async startVoice() {
+    if (this.rec || this.page !== PAGE_CHAT || this.setupRequired) return;
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { this.setStatus("Mic not available"); return; }
+    if (!this.voiceHold) { stream.getTracks().forEach(t => t.stop()); return; }   // key already released
+    const chunks = []; const r = new MediaRecorder(stream); this.rec = r; this.recStartMs = Date.now();
+    r.ondataavailable = e => chunks.push(e.data);
+    r.onstop = () => { stream.getTracks().forEach(t => t.stop()); const secs = Math.max(1, Math.round((Date.now() - this.recStartMs) / 1000)); this.rec = null;
+      if (this.recCancel) { this.recCancel = false; this.dirty = true; return; }
+      const url = URL.createObjectURL(new Blob(chunks, { type: r.mimeType })); this.sendVoice(url, secs); };
+    r.start(); beepSeq([[1400, 90, 0]], 0.2); this.vibrate(1); this.dirty = true;
+    this.recTimer = setTimeout(() => this.stopVoice(), VOICE_MAX_S * 1000);
+    this.recTick = setInterval(() => { this.dirty = true; }, 500);
+  }
+  stopVoice() { clearTimeout(this.recTimer); clearInterval(this.recTick); if (this.rec && this.rec.state !== 'inactive') { beepSeq([[900, 70, 0]], 0.15); this.rec.stop(); } this.dirty = true; }
+  sendVoice(url, secs) {
+    const p = this.fillCommon(MT_VOICE); p.voice = { url, secs }; p.text = `${secs}s`;
+    const m = this.addMsg({ type:MT_VOICE, sender:this.id, name:this.myName, text:p.text, voice:p.voice, atMs:nowMs(), pos:p.pos, mine:true, sent:false, msgId:p.msgId, deliveredTo:[] });
+    this.queue(p, m);
+  }
+  playVoice(m) { if (!m.voice) return; const a = new Audio(m.voice.url); a.play().catch(() => {}); this.playing = m; a.onended = () => { this.playing = null; this.dirty = true; }; this.dirty = true; }
   sysLine(text) { this.addMsg({ type:MT_TEXT, sender:0, name:'', text, atMs:nowMs(), pos:null, mine:false, sent:true, system:true }); }
   sendHello(isNew) { const h = this.fillCommon(MT_HELLO); h.text = isNew ? 'new' : ''; this.queue(h, null); }
   sendAck(p) {
@@ -251,6 +273,15 @@ class Pager {
     const m = this.findMember(p.sender);
     m.name = p.name; m.lastSeenMs = nowMs(); if (p.pos) { m.pos = p.pos; m.posAtMs = nowMs(); } m.batt = p.batt; m.rssi = rssi;
     if (p.type === MT_SOS) m.sos = true; else if (p.type === MT_TEXT) m.sos = false;
+    if (p.type === MT_VOICE) {
+      this.sendAck(p);
+      const vm = this.addMsg({ type:MT_VOICE, sender:p.sender, name:p.name, text:p.text, voice:p.voice, atMs:nowMs(), pos:p.pos, mine:false, sent:true });
+      this.vibrate(1); this.sound('msg'); this.touchInput();
+      if (this.page !== PAGE_CHAT && !this.setupRequired) { this.page = PAGE_CHAT; this.closeMenus(); }
+      this.chatScroll = 0;
+      setTimeout(() => this.playVoice(vm), 700);
+      return;
+    }
     if (p.type === MT_TEXT || p.type === MT_SOS) {
       this.sendAck(p);
       this.addMsg({ type:p.type, sender:p.sender, name:p.name, text:p.text, atMs:nowMs(), pos:p.pos, mine:false, sent:true });
@@ -443,8 +474,9 @@ class Pager {
   drawChat() {
     const inputY = H - 44;
     let h = this.header("Family Chat") + this.box(0, inputY, W, 44, C.INPUT, 0);
-    if (!this.inputBuf.length) h += this.txt("Type a message", 16, C.DIM, 10, inputY + 12, 0);
+    if (!this.inputBuf.length) h += this.txt("Type a message · hold space to talk", 16, C.DIM, 10, inputY + 12, 0);
     else h += `<div class="abs" style="left:10px;bottom:0;width:460px;max-height:44px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:18px;color:${C.TEXT};padding:4px 0">${escapeHtml(this.inputBuf)}_</div>`;
+    if (this.rec) { const secs = Math.floor((Date.now() - this.recStartMs) / 1000); h += this.box(0, inputY, W, 44, '#8e1b1b', 0) + this.txt(`●  Recording ${secs}s / ${VOICE_MAX_S}s`, 18, '#fff', 14, inputY + 10, 0); }
     if (!this.msgs.length) return h + this.txt("No messages yet", 16, C.DIM, 20, 90, 440) + this.status();
     // messages newest at bottom; measured with a hidden measurer
     const n = this.msgs.length; if (this.chatScroll > n-1) this.chatScroll = n-1;
@@ -455,7 +487,7 @@ class Pager {
       const ago = fmtAgo(m.atMs);
       const dist = (!m.mine) ? fmtDistance(this.myPosition(), m.pos) : null;
       const meta = m.mine ? `You  ·  ${ago}  ·  ${m.deliveredTo && m.deliveredTo.length ? "✓ " + m.deliveredTo.join(", ") : m.sent ? "sent" : "sending..."}` : dist ? `${m.name}  ·  ${ago}  ·  ${dist}` : `${m.name}  ·  ${ago}`;
-      let text = m.type === MT_SOS ? "SOS - I NEED HELP!" + (m.text ? "\n" + m.text : "") : m.text;
+      let text = m.type === MT_SOS ? "SOS - I NEED HELP!" + (m.text ? "\n" + m.text : "") : m.type === MT_VOICE ? `${this.playing === m ? '▶ playing' : '▶ voice'}  ${m.text}` : m.text;
       if (m.type === MT_POS) {
         if (m.mine) text = "You shared your location";
         else { const w = fmtDistanceWords(this.myPosition(), m.pos); text = w ? `${m.name} is ${w}` : `${m.name} shared their location`; }
@@ -467,6 +499,7 @@ class Pager {
       const boxW = Math.max(60, tw + 24), x = m.mine ? W - 8 - boxW : 8;
       h += this.box(x, y + metaH + 2, boxW, boxH, col, 10);
       h += this.txt(text, this.F(18), C.TEXT, x + 12, y + metaH + 8, 380);
+      if (m.type === MT_VOICE) h += `<div class="abs voice" data-i="${n - 1 - i}" style="left:${x}px;top:${y + metaH + 2}px;width:${boxW}px;height:${boxH}px;cursor:pointer" title="click to play"></div>`;
       h += m.mine ? `<div class="abs" style="right:12px;top:${y}px;font-size:${this.F(12)}px;color:${C.DIM}">${escapeHtml(meta)}</div>` : this.txt(meta, this.F(12), C.DIM, 12, y, 0);
       bottom = y - 4;
     }
@@ -656,7 +689,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.23", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.24", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -691,9 +724,9 @@ function measure(text, size, maxW) {
 // ======================= LoRa air (encryption emulated by family-code match) =======================
 world.transmit = function (from, payload, msg, relay) {
   const t = new Date(Date.now()+virtualOffsetMs).toLocaleTimeString();
-  const kind = ({1:'TEXT',2:'POS',3:'SOS',4:'ACK',5:'FOLLOW?',6:'FOLLOW-OK',7:'FOLLOW-STOP',8:'HELLO'})[payload.type] || '?';
-  const airtime = (payload.type === MT_ACK ? 120 : 250) + Math.round(payload.text.length * 4);
-  logAir(`${t}  ${from.label} ${relay ? 'RELAYS' : 'TX'} ${kind} hop=${payload.hop} (${airtime} ms on air)${payload.text && kind!=='ACK' ? ': ' + payload.text : ''}`);
+  const kind = ({1:'TEXT',2:'POS',3:'SOS',4:'ACK',5:'FOLLOW?',6:'FOLLOW-OK',7:'FOLLOW-STOP',8:'HELLO',9:'VOICE'})[payload.type] || '?';
+  const airtime = payload.type === MT_VOICE ? Math.ceil(payload.voice.secs * 150 / 200) * 450 + 250 : (payload.type === MT_ACK ? 120 : 250) + Math.round(payload.text.length * 4);
+  logAir(`${t}  ${from.label} ${relay ? 'RELAYS' : 'TX'} ${kind} hop=${payload.hop} (${airtime} ms on air)${payload.voice ? ' voice ' + payload.voice.secs + 's ~' + Math.round(payload.voice.secs*150) + ' B (codec2 1200bps)' : ''}${payload.text && kind!=='ACK' ? ': ' + payload.text : ''}`);
   setTimeout(() => {
     if (!relay) from.onTxDone(msg);
     for (const dev of world.devices) {
@@ -792,9 +825,26 @@ function focus(p) {
   focused = p;
   world.devices.forEach(d => { d.el.classList.toggle('focused', d === p); d.el.querySelector('.focus-note').textContent = d === p ? 'your keyboard types here' : 'click to use'; });
 }
+let spaceTimer = null, spacePager = null;
+function flushSpace() { if (spaceTimer) { clearTimeout(spaceTimer); spaceTimer = null; if (spacePager) spacePager.onKey(' '); } }
+document.addEventListener('keyup', e => {
+  if (e.key !== ' ' || !spacePager) return;
+  const pg = spacePager; pg.voiceHold = false;
+  if (pg.rec || pg.recPending) { pg.recPending = false; pg.stopVoice(); clearTimeout(spaceTimer); spaceTimer = null; }
+  else flushSpace();
+  spacePager = null; e.preventDefault();
+});
 document.addEventListener('keydown', e => {
   if (!focused) return;
   if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ' && focused.page === PAGE_CHAT && !focused.setupRequired) {
+    e.preventDefault();
+    if (e.repeat || spacePager) return;
+    spacePager = focused; focused.voiceHold = true;
+    spaceTimer = setTimeout(() => { spaceTimer = null; if (spacePager === focused && focused.voiceHold) { focused.recPending = true; focused.startVoice(); } }, VOICE_HOLD_MS);
+    return;
+  }
+  if (e.key !== ' ') flushSpace();
   if (e.key === 'Enter') { focused.onKey('\n'); e.preventDefault(); }
   else if (e.key === 'Backspace') { focused.onKey('\b'); e.preventDefault(); }
   else if (e.key === 'ArrowUp') { focused.onKnob(-1, false); e.preventDefault(); }
@@ -811,6 +861,7 @@ world.devices = [A, B, P3];
 // Pre-set so testing doesn't start with setup every time (use "Factory reset" to test setup itself)
 [[A, 'Levi'], [B, 'Tobi'], [P3, 'Mom']].forEach(([p, n], i) => { p.myName = n; p.familyCode = '1111'; p.setupRequired = false; p.page = PAGE_CHAT; setTimeout(() => p.sendHello(true), 800 + i * 900); });
 buildPager(A, 0); buildPager(B, 1); buildPager(P3, 2);
+document.addEventListener('click', e => { const v = e.target.closest && e.target.closest('.voice'); if (!v) return; const pg = world.devices.find(d => d.el.contains(v)); if (pg) pg.playVoice(pg.msgs[+v.dataset.i]); });
 focus(A);
 
 // ---- map ----
