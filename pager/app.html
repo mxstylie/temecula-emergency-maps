@@ -54,7 +54,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.27</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.28</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or the round button = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -234,7 +234,7 @@ class Pager {
   }
   playVoice(m) { if (!m.voice) return; const a = new Audio(m.voice.url); a.play().catch(() => {}); this.playing = m; a.onended = () => { this.playing = null; this.dirty = true; }; this.dirty = true; }
   sysLine(text) { this.addMsg({ type:MT_TEXT, sender:0, name:'', text, atMs:nowMs(), pos:null, mine:false, sent:true, system:true }); }
-  sendHello(isNew, hide) { if (this.hidden && !hide) return; const h = this.fillCommon(MT_HELLO); h.text = hide ? 'hide' : isNew ? 'new' : ''; this.queue(h, null); }
+  sendHello(isNew) { if (this.hidden) return; const h = this.fillCommon(MT_HELLO); h.text = isNew ? 'new' : ''; this.queue(h, null); }
   sendAck(p) {
     if (this.hidden) return;
     const a = this.fillCommon(MT_ACK); a.msgId = p.msgId; a.text = p.sender.toString(16); a.pos = null;
@@ -252,8 +252,6 @@ class Pager {
     if (p.type === MT_HELLO) {
       const isNewMember = !this.members.some(m => m.id === p.sender);
       const hm = this.findMember(p.sender); hm.name = p.name; hm.lastSeenMs = nowMs(); hm.rssi = rssi; hm.batt = p.batt; if (p.pos) { hm.pos = p.pos; hm.posAtMs = nowMs(); }
-      if (p.text === 'hide') { hm.pos = null; hm.posAtMs = 0; hm.hiddenByThem = true; hm.followingThem = false; hm.followPending = false; this.dirty = true; return; }
-      if (p.pos) hm.hiddenByThem = false;
       if (p.text === 'new' && !this.hidden) { setTimeout(() => this.sendHello(false), 500 + Math.random() * 1500); if (isNewMember) this.setStatus(`${p.name} joined the family`, 4000); }
       this.dirty = true; return;
     }
@@ -274,7 +272,7 @@ class Pager {
     }
     this.rxCount++;
     const m = this.findMember(p.sender);
-    m.name = p.name; m.lastSeenMs = nowMs(); if (p.pos) { m.pos = p.pos; m.posAtMs = nowMs(); m.hiddenByThem = false; } m.batt = p.batt; m.rssi = rssi;
+    m.name = p.name; m.lastSeenMs = nowMs(); if (p.pos) { m.pos = p.pos; m.posAtMs = nowMs(); } m.batt = p.batt; m.rssi = rssi;
     if (p.type === MT_SOS) m.sos = true; else if (p.type === MT_TEXT) m.sos = false;
     if (p.type === MT_VOICE) {
       this.sendAck(p);
@@ -378,7 +376,7 @@ class Pager {
       switch (this.meSel) {
         case 0: this.quickOpen = true; this.quickSel = 0; break;
         case 1: this.sendText("", true); this.setStatus("SOS sent to family"); this.vibrate(1); break;
-        case 2: this.hidden = !this.hidden; this.setStatus(this.hidden ? "Hidden from the family" : "Visible again"); if (this.hidden) this.sendHello(false, true); else { this.lastBeaconMs = 0; this.sendHello(false); } break;
+        case 2: this.hidden = !this.hidden; if (!this.hidden) this.lastBeaconMs = 0; break;
         case 3: this.setOpen = true; this.setSel = 0; break;
       }
       return;
@@ -515,7 +513,7 @@ class Pager {
     const sig = !m.rssi ? '' : m.rssi > -90 ? 'signal good' : m.rssi > -110 ? 'signal ok' : 'signal weak';
     const bat = m.batt === 255 ? 'Battery ?' : `Battery ${m.batt}%${m.batt <= 20 ? ' LOW' : ''}`;
     const dist = fmtDistance(this.myPosition(), m.pos);
-    const loc = m.hiddenByThem ? 'Hidden' : !m.pos ? 'No location yet' : `${dist || 'Location'} · ${m.posAtMs ? fmtAgo(m.posAtMs) : fmtAgo(m.lastSeenMs)}`;
+    const loc = !m.pos ? 'No location yet' : `${dist || 'Location'} · ${m.posAtMs ? fmtAgo(m.posAtMs) : fmtAgo(m.lastSeenMs)}`;
     return [bat, `Heard ${fmtAgo(m.lastSeenMs)}${sig ? ' · ' + sig : ''}`, loc];
   }
   famActions(m) { const a = []; if (m.followingThem || m.followPending) a.push('Stop following'); else a.push('Ask to follow'); if (m.theyFollowMe) a.push('Stop sharing with them'); a.push('Go to chat'); return a; }
@@ -532,7 +530,7 @@ class Pager {
       h += this.txt(m.name + (m.sos ? "   !! SOS !!" : ""), this.F(20), m.sos ? '#FF6E6E' : C.TEXT, 14, y + 2, 0, 'font-weight:500');
       if (tags) h += `<div class="abs" style="right:14px;top:${y + 6}px;font-size:12px;color:${C.ACCENT}">${tags}</div>`;
       const dist = fmtDistance(this.myPosition(), m.pos);
-      const pos = m.hiddenByThem ? "hidden" : dist ? dist : m.pos ? `${m.pos.lat.toFixed(5)}, ${m.pos.lng.toFixed(5)}` : "no location";
+      const pos = dist ? dist : m.pos ? `${m.pos.lat.toFixed(5)}, ${m.pos.lng.toFixed(5)}` : "no location";
       const bat = m.batt === 255 ? "" : `  ·  ${m.batt}%`;
       const live = m.followingThem && m.posAtMs && nowMs() - m.posAtMs < 3 * FOLLOW_INTERVAL_MS ? '  ·  LIVE' : '';
       h += this.txt(`${pos}${bat}  ·  ${fmtAgo(m.lastSeenMs)}${live}`, 12, live ? '#66bb6a' : C.DIM, 14, y + 28, 0);
@@ -693,7 +691,7 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.27", 10, C.DIM, 390, 206, 0);
+    h += this.txt("FamilyChat v0.28", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
