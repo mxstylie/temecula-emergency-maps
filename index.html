@@ -309,7 +309,7 @@ body.dark #guide{background:#06281e}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 89 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 90 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -3481,9 +3481,12 @@ function routeTo(la,lo,name,walk){if(!ME){gpsMsg('📡 Getting your GPS location
   const pts=r.path.map(i=>[RG.xs[i],RG.ys[i]]);const {steps,total}=makeSteps(r.path,r.kinds);
   ROUTE={pts,steps,m:total,mi:total/1609.34,dest:{la,lo,name},walk,start:[sx,sy]};GUIDE_STEP=0;GUIDE_OFF=0;GUIDE_ON=false;GUIDE_ON=false;
   document.getElementById('pop').style.display='none';sel=null;showGuide();GUIDE=true;window.GUIDING=true;follow=true;gpsHid=true;if(wid==null)startGPS();
-  fitRoute();draw();}
+  z=Math.max(z,15);document.dispatchEvent(new Event('gpsfix'));draw();}
 function fitRoute(){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const [x,y] of ROUTE.pts){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
-  const pad=1.25;let zz=Math.log2(Math.min((W/pad)/(x1-x0+1e-9),((H-330)/pad)/(y1-y0+1e-9)));zz=Math.max(9,Math.min(16,zz));z=zz;cxp=(x0+x1)/2*2**z;cyp=(y0+y1)/2*2**z-60;}
+  // visible area: below the guide banner (~190px) and above the bottom bar (~90px), with side padding
+  const g=document.getElementById('guide');const top=(g&&g.offsetHeight?g.offsetHeight+16:190)+30,bot=110,side=40;const vw=W-2*side,vh=H-top-bot;
+  let zz=Math.log2(Math.min(vw/(x1-x0+1e-9),vh/(y1-y0+1e-9)));zz=Math.max(9,Math.min(16,zz));z=zz;const s=2**z;
+  cxp=(x0+x1)/2*s;cyp=(y0+y1)/2*s-((top-bot)/2);}
 // drawing hook called from render(): draw route under icons
 window.ROUTEDRAW=function(cx,zz,ox,oy){if(!ROUTE)return;const s=2**zz;cx.save();cx.lineCap='round';cx.lineJoin='round';
   for(const [w,c] of [[9,'rgba(255,255,255,.9)'],[5,'#1a73e8']]){cx.beginPath();cx.lineWidth=w;cx.strokeStyle=c;const p=ROUTE.pts;cx.moveTo(p[0][0]*s-ox,p[0][1]*s-oy);for(let i=1;i<p.length;i++)cx.lineTo(p[i][0]*s-ox,p[i][1]*s-oy);cx.stroke();}
@@ -3514,7 +3517,7 @@ function updateGuide(){if(!ROUTE)return;const g=document.getElementById('guide')
   const mph=ROUTE.walk?3:(remain>8000?35:22);const mins=Math.round(remain/1609.34/mph*60);
   g.querySelector('.gto').textContent=(ROUTE.dest.name||'Destination');g.querySelector('.gtot').textContent=fmtDist(remain)+' · about '+(mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min');}
 // hook GPS updates
-document.addEventListener('gpsfix',()=>{if(ROUTE)updateGuide();});
+document.addEventListener('gpsfix',()=>{if(!ROUTE)return;updateGuide();if(follow&&ME){const g=document.getElementById('guide');const top=g?g.offsetHeight+16:190;const bot=100;const want=top+(H-top-bot)*0.68;const s=2**z;cxp=lon2x(ME.lo,0)*s;cyp=lat2y(ME.la,0)*s+(H/2-want);draw();}});
 // Directions buttons in the POI popup + for any tapped spot
 window.ROUTEBTN=function(p){return '<div class="dirrow"><button class="pri dirbtn" data-la="'+p.lat+'" data-lo="'+p.lon+'" data-n="'+esc(p.name||'')+'">Directions</button></div>';};
 document.addEventListener('click',e=>{const b=e.target.closest('.dirbtn');if(!b)return;e.preventDefault();routeTo(+b.dataset.la,+b.dataset.lo,b.dataset.n,b.classList.contains('walk'));},true);
@@ -3543,6 +3546,7 @@ window.__RT.deg=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))bui
 window.__RT.hwnear=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))buildGraph();}const x=lon2x(lo,0),y=lat2y(la,0);let best=1e9,bk=-1;for(let i=0;i<RG.n;i++){let h=false;for(let e=RG.off[i];e<RG.off[i+1];e++)if(RG.kind[e]<=1)h=true;if(!h)continue;const d=Math.hypot(RG.xs[i]-x,RG.ys[i]-y)*m2px();if(d<best){best=d;bk=i;}}return {nearestBigRoadM:Math.round(best),key:graphKey(),cached:!!RG.fromCache};};
 window.__RT.build=buildGraphAsync;window.__RT.key=graphKey;
 window.__RT.load=loadGraphCache;
+window.__RT.view=()=>{const R=ROUTE;const px=(la,lo)=>[Math.round(lon2x(lo,z)-(cxp-W/2)),Math.round(lat2y(la,z)-(cyp-H/2))];return {z:+z.toFixed(2),W,H,dest:R&&px(R.dest.la,R.dest.lo),me:ME&&px(ME.la,ME.lo),guideH:(document.getElementById('guide')||{}).offsetHeight,hits:(window._hits||[]).length,pinHits:(window._hits||[]).filter(h=>h[2].pin).length};};
 // ---------- pins: long-press the map to drop one, tap it for Directions / Remove ----------
 let MYPINS=[];try{MYPINS=JSON.parse(localStorage.getItem('mypins')||'[]')}catch(e){}
 function saveMyPins(){try{localStorage.setItem('mypins',JSON.stringify(MYPINS))}catch(e){}}
@@ -3554,7 +3558,7 @@ function pinPopup(p){const pop=document.getElementById('pop');sel=null;pop.datas
   let mine='';try{if(ME){const d=dm(ME.la,ME.lo,p.lat,p.lon),b=bg(ME.la,ME.lo,p.lat,p.lon);mine='<div class="fromme">From you: <b>'+d.toFixed(1)+' mi</b> · heading <b>'+Math.round(b)+'°</b></div>';}}catch(e){}
   pop.innerHTML='<button class="x" aria-label="Close">×</button><div class="pk">📍 '+esc(p.name||'Pin')+'</div>'+mine+'<div class="dirrow"><button class="pri dirbtn" data-la="'+p.lat+'" data-lo="'+p.lon+'" data-n="'+esc(p.name||'Pin')+'">Directions</button></div><button id="pinrm" class="row nav" style="margin-top:10px;color:#b3261e"><span class="rt"><b>Remove pin</b></span></button>';
   pop.style.display='block';pop.scrollTop=0;pop.querySelector('.x').onclick=()=>{pop.style.display='none';draw();};
-  pop.querySelector('#pinrm').onclick=()=>{MYPINS=MYPINS.filter(q=>q.id!==p.id);saveMyPins();pop.style.display='none';draw();};draw();}
+  pop.querySelector('#pinrm').onclick=()=>{MYPINS=MYPINS.filter(q=>q.id!==p.id);saveMyPins();try{const R=window.__RT&&__RT.ROUTE;if(R&&Math.abs(R.dest.la-p.lat)<1e-7&&Math.abs(R.dest.lo-p.lon)<1e-7)__RT.stopGuide();}catch(e){}pop.style.display='none';draw();};draw();}
 {const _pick=pick;pick=function(x,y){let best=null,bd=18;for(const [hx,hy,p] of window._hits||[]){if(!p.pin)continue;const d=Math.hypot(hx-x,hy-y);if(d<bd){bd=d;best=p;}}if(best){pinPopup(best);return;}return _pick(x,y);};}
 // long press
 {let t=null,sx=0,sy=0,pid=null;const cv=document.getElementById('c');
@@ -3564,7 +3568,7 @@ function pinPopup(p){const pop=document.getElementById('pop');sel=null;pop.datas
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(Math.hypot(e.offsetX-sx,e.offsetY-sy)>10){clearTimeout(t);t=null;}},true);
  const end=e=>{if(e.pointerId===pid){clearTimeout(t);t=null;pid=null;}};cv.addEventListener('pointerup',end,true);cv.addEventListener('pointercancel',end,true);}
 
-const APPV=89;
+const APPV=90;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
