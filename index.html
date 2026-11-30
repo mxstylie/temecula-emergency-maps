@@ -309,7 +309,7 @@ body.dark #guide{background:#06281e}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 91 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 92 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -364,14 +364,15 @@ function render(){
   cx.fillStyle='#a9cbe6';if(!window.SATON)for(const poly of V.w){cx.beginPath();poly.forEach((q,i)=>{const [x,y]=pr(q[0],q[1]);i?cx.lineTo(x,y):cx.moveTo(x,y);});cx.closePath();cx.fill();}
   {const s=2**z;cx.lineJoin='round';cx.lineCap='round';
    if(DON.river&&z>=10.5){cx.strokeStyle='#4a90d9';cx.lineWidth=z>=13?2:1.2;strokeL(DL.river,s,ox,oy);}
-   if(DON.minor&&z>=11.5){if(z>=12.5){cx.strokeStyle='rgba(90,70,40,.35)';cx.lineWidth=(z>=14?3.4:1.8)+1.4;strokeL(DL.minor,s,ox,oy);}cx.strokeStyle='#ffffff';cx.lineWidth=z>=14?3.4:z>=12.5?1.8:0.9;strokeL(DL.minor,s,ox,oy);}
+   if(DON.minor&&z>=11.5){if(window.SATON){cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=z>=14?1.4:0.8;strokeL(DL.minor,s,ox,oy);}else{if(z>=12.5){cx.strokeStyle='rgba(90,70,40,.35)';cx.lineWidth=(z>=14?3.4:1.8)+1.4;strokeL(DL.minor,s,ox,oy);}cx.strokeStyle='#ffffff';cx.lineWidth=z>=14?3.4:z>=12.5?1.8:0.9;strokeL(DL.minor,s,ox,oy);}}
    if(DON.dirt&&z>=10.5+(W<600?1:0)){cx.lineCap='butt';cx.setLineDash(z>=13?[8,5]:[5,4]);cx.strokeStyle='#8b5a2b';cx.lineWidth=z>=13?2.4:1.5;strokeL(DL.dirt,s,ox,oy);cx.setLineDash([]);cx.lineCap='round';}
    if(DON.trail&&z>=11+(W<600?1:0)){cx.setLineDash([1,z>=13?5:4]);cx.strokeStyle='#d9480f';cx.lineWidth=z>=13?3:2.2;strokeL(DL.trail,s,ox,oy);cx.setLineDash([]);}}
   // roads
   const RS={m:['#e39b2d',z>=11?5:z>=9?3:2],t:['#f2c14e',z>=11?3.5:2],p:['#fbe08a',z>=12?3:1.6],s:['#ffffff',z>=12?2.4:1.2]};
+  if(window.SATON)RS.s=['rgba(255,255,255,.4)',z>=12?1.4:0.8];
   for(const k of ['s','p','t','m']){if((k==='s'&&z<10.5)||(k==='p'&&z<9.5)||(k==='t'&&z<9))continue;const [col,lw]=RS[k];
     cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(90,70,40,.45)';cx.lineWidth=lw+1.6;
-    strokeL(VR[k],2**z,ox,oy);
+    if(!(window.SATON&&k==='s'))strokeL(VR[k],2**z,ox,oy);
     cx.strokeStyle=col;cx.lineWidth=lw;strokeL(VR[k],2**z,ox,oy);}
   // road refs
   if(z>=9.5){cx.font='bold 10px system-ui';cx.textAlign='center';cx.textBaseline='middle';for(const [ref,lo,la] of V.rf){const [x,y]=pr(lo,la);if(x<0||y<0||x>W||y>H)continue;const w=cx.measureText(ref).width+8;cx.fillStyle='#fff';cx.strokeStyle='#555';cx.lineWidth=1;cx.fillRect(x-w/2,y-7,w,14);cx.strokeRect(x-w/2,y-7,w,14);cx.fillStyle='#222';cx.fillText(ref,x,y);}cx.textAlign='left';}
@@ -3589,7 +3590,7 @@ function pinPopup(p){const pop=document.getElementById('pop');sel=null;pop.datas
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(Math.hypot(e.offsetX-sx,e.offsetY-sy)>10){clearTimeout(t);t=null;}},true);
  const end=e=>{if(e.pointerId===pid){clearTimeout(t);t=null;pid=null;}};cv.addEventListener('pointerup',end,true);cv.addEventListener('pointercancel',end,true);}
 
-const APPV=91;
+const APPV=92;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
