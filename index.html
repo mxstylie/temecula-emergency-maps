@@ -309,7 +309,7 @@ body.dark #guide{background:#06281e}
 <label><input type="checkbox" class="dt" data-d="peak" checked>Mountain Peaks</label>
 <label><input type="checkbox" class="dt" data-d="dirt,trail,river" checked>Dirt Roads, Trails &amp; Creeks</label>
 <label><input type="checkbox" id="rng" checked>Mile Rings</label>
-</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 90 · Nov 28</div>
+</details><label class="svl"><input type="checkbox" id="saver"><span class="rt"><b>Battery saver</b></span></label><button id="helpbtn" class="row nav"><span class="rt"><b>How to use this app</b></span></button><button id="fambtn" class="row nav"><span class="rt"><b>Groups</b><span class="sub" id="famn"></span></span></button><button id="addpin" class="row nav"><span class="rt"><b>Add a location someone sent you</b></span></button><button id="setname" class="row nav"><span class="rt"><b>My name</b><span class="sub" id="myn"></span></span></button><div class="ver">App Version 91 · Nov 28</div>
 </div>
 <button id="grpbtn" aria-label="Groups">Groups</button><button id="thmbtn" aria-label="Light or dark map"></button><button id="credbtn" aria-label="Map credits">i</button><div id="uitip">Buttons hidden. Tap the map to bring them back.</div><button id="updbar">Update available. Tap to update</button><button id="share" aria-label="Share my location">Share location</button><button id="me" aria-label="Show where I am">My location</button><button id="laybtn" aria-label="Open menu">Menu</button><div id="gps"></div><div id="zm" class="box"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Back to Temecula" style="font-size:13px">⌂</button></div>
 <div id="pop" class="box"></div><div id="scale"></div>
@@ -999,13 +999,32 @@ function tilesAround(la,lo,mi,z){const N=2**z,R=mi*1609.34,lat=la*Math.PI/180;co
   const cx=(lo+180)/360*N,cy=(1-Math.log(Math.tan(lat)+1/Math.cos(lat))/Math.PI)/2*N;const rt=R/mPerTile;const out=[];
   for(let x=Math.floor(cx-rt-1);x<=Math.ceil(cx+rt);x++)for(let y=Math.floor(cy-rt-1);y<=Math.ceil(cy+rt);y++){const dx=Math.max(0,Math.abs(x+.5-cx)-.5),dy=Math.max(0,Math.abs(y+.5-cy)-.5);if(Math.hypot(dx,dy)<=rt)out.push([x,y]);}
   return out;}
-async function zipLookup(zip){
-  try{const r=await fetch('https://api.zippopotam.us/us/'+zip);if(r.ok){const j=await r.json();const p=j.places[0];return {la:+p.latitude,lo:+p.longitude,name:p['place name']+', '+p['state abbreviation']};}}catch(e){}
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?postalcode='+zip+'&country=us&format=json&addressdetails=1');const j=await r.json();if(j[0]){const a=j[0].address||{};return {la:+j[0].lat,lo:+j[0].lon,name:(a.city||a.town||a.village||a.county||'')+(a.state?', '+a.state:'')};}}catch(e){}
+async function zipLookup(q){q=(q||'').trim();
+  if(/^\d{5}$/.test(q)){
+    try{const r=await fetch('https://api.zippopotam.us/us/'+q);if(r.ok){const j=await r.json();const p=j.places[0];return {la:+p.latitude,lo:+p.longitude,name:p['place name']+', '+p['state abbreviation']};}}catch(e){}
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?postalcode='+q+'&country=us&format=json&addressdetails=1');const j=await r.json();if(j[0]){const a=j[0].address||{};return {la:+j[0].lat,lo:+j[0].lon,name:(a.city||a.town||a.village||a.county||'')+(a.state?', '+a.state:'')};}}catch(e){}
+    return null;}
+  // place name: "Big Bear", "Bishop CA", "Lake Havasu City, AZ"
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(q)+'&countrycodes=us&format=json&addressdetails=1&limit=5');const j=await r.json();
+    const pick=j.find(x=>/city|town|village|hamlet|suburb|administrative|locality|county/.test(x.type+' '+x.class))||j[0];
+    if(pick){const a=pick.address||{};const nm=(a.city||a.town||a.village||a.hamlet||a.suburb||a.county||pick.display_name.split(',')[0])+(a.state?', '+a.state:'');return {la:+pick.lat,lo:+pick.lon,name:nm};}}catch(e){}
   return null;}
+
+// name search -> list of distinct towns (with state) so the person can pick the right one
+async function placeSearch(q){q=(q||'').trim();if(/^\d{5}$/.test(q)){const w=await zipLookup(q);return w?[w]:[];}
+  const one=async ft=>{const r=await fetch('https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(q)+'&countrycodes=us&format=json&addressdetails=1&limit=8'+(ft?'&featureType='+ft:''));return r.ok?r.json():[];};
+  let j=[];try{j=await one('settlement');}catch(e){}if(!j.length){try{j=await one('');}catch(e){}}
+  const out=[],seen=new Set();for(const p of j){const a=p.address||{};const nm=(p.name||a.city||a.town||a.village||a.hamlet||p.display_name.split(',')[0]);const st=a.state||'';const k=nm+'|'+st;if(seen.has(k))continue;seen.add(k);out.push({la:+p.lat,lo:+p.lon,name:nm+(st?', '+st:'')});if(out.length>=6)break;}
+  return out;}
+// resolve what was typed: one match -> it; several -> show buttons in `box` and wait for a tap
+function pickPlace(q,box){return new Promise(async res=>{box.textContent='Looking up '+q+'…';let L=[];try{L=await placeSearch(q);}catch(e){}
+  if(!L.length){box.textContent='That place was not found. Check the spelling and try again.';res(null);return;}
+  if(L.length===1){box.textContent='';res(L[0]);return;}
+  box.innerHTML='<div class="mlab">Which one?</div>'+L.map((p,i)=>'<button class="row nav pickpl" data-i="'+i+'"><span class="rt"><b>'+esc(p.name)+'</b></span></button>').join('');
+  box.querySelectorAll('.pickpl').forEach(b=>b.onclick=()=>{box.textContent='';res(L[+b.dataset.i]);});try{(document.activeElement||{}).blur&&document.activeElement.blur();box.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}});}
 let DLRUN=null;
 async function downloadMap(zip,mi,onProg){const run={stop:false};DLRUN=run;
-  const where=await zipLookup(zip);if(!where)throw new Error('zip');
+  const where=typeof zip==='object'?zip:await zipLookup(zip);if(!where)throw new Error('zip');if(typeof zip==='object')zip=/^\d{5}$/.test(zip.q||'')?zip.q:'';
   const tj=await fetch('https://tiles.openfreemap.org/planet').then(r=>r.json());const url=tj.tiles[0];
   const T=tilesAround(where.la,where.lo,mi,14);const D=newMapData();let done=0,bytes=0,fails=0;let qi=0;
   const one=async([x,y])=>{for(let a=0;a<3;a++){if(run.stop)return;try{const r=await fetch(url.replace('{z}',14).replace('{x}',x).replace('{y}',y));if(r.status===204||r.status===404)return;if(!r.ok)throw 0;const buf=await r.arrayBuffer();bytes+=buf.byteLength;addTile(D,mvtRead(buf),14,x,y);return;}catch(e){await new Promise(ok=>setTimeout(ok,600*(a+1)));}}fails++;};
@@ -1014,7 +1033,7 @@ async function downloadMap(zip,mi,onProg){const run={stop:false};DLRUN=run;
   if(run.stop)return null;
   if(fails>T.length*0.1)throw new Error('net');
   delete D._seen;
-  const m={id:'m'+Date.now(),zip,mi,name:zip+' · '+where.name,la:where.la,lo:where.lo,t:Date.now(),tiles:T.length,size:JSON.stringify(D).length,data:D};
+  const m={id:'m'+Date.now(),zip,mi,name:(zip?zip+' · ':'')+where.name,la:where.la,lo:where.lo,t:Date.now(),tiles:T.length,size:JSON.stringify(D).length,data:D};
   await MDB.put(m);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
   return m;}
 // --- screens ---
@@ -1034,22 +1053,23 @@ function mapsSheet(){const rows=MAPS.map(m=>'<div class="row stat"><span class="
     if(!confirm('Delete the map "'+m.name+'" from this phone?\nYou would need internet to download it again.'))return;
     await MDB.del(m.id);location.reload();});}
 function addMapSheet(){const pop=openPop('<h3>Download a new map</h3>'+
-   '<label class="mlab" for="mzip">Zip code</label><input id="mzip" class="minp" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="92592" autocomplete="postal-code">'+
+   '<label class="mlab" for="mzip">City or zip code</label><input id="mzip" class="minp" placeholder="Big Bear or 92592" autocomplete="off" autocapitalize="words">'+
    '<label class="mlab">How far around it</label><div class="seg" id="mrad"><button data-r="5">5 mi</button><button data-r="10" class="on">10 mi</button><button data-r="15">15 mi</button><button data-r="20">20 mi</button></div>'+
    '<p class="lead" id="mest"></p><button id="mgo" class="pri">Download</button><p class="lead" id="mmsg"></p>');
   let r=10;const est=()=>{const n=tilesAround(33.5,-117,r,14).length;pop.querySelector('#mest').textContent='Up to '+mb(n*130000);};est();
   pop.querySelectorAll('#mrad button').forEach(b=>b.onclick=()=>{r=+b.dataset.r;pop.querySelectorAll('#mrad button').forEach(q=>q.classList.toggle('on',q===b));est();});
   const zi=pop.querySelector('#mzip');setTimeout(()=>zi.focus(),50);
   pop.querySelector('#mgo').onclick=async()=>{const zip=zi.value.trim();const msg=pop.querySelector('#mmsg');
-    if(!/^\d{5}$/.test(zip)){msg.textContent='Type a 5-digit zip code.';zi.focus();return;}
+    if(zip.trim().length<2){msg.textContent='Type a city or a zip code.';zi.focus();return;}
     if(!navigator.onLine){msg.textContent='No internet right now. Connect to Wi-Fi or cell data, then try again.';return;}
-    const pp=openPop('<h3>Downloading map</h3><p class="lead" id="mpt">Finding '+zip+'…</p><div class="meter"><i id="mbar"></i></div><button id="mstop" class="row dng">Cancel</button>');
+    const where=await pickPlace(zip,msg);if(!where)return;where.q=zip;
+    const pp=openPop('<h3>Downloading map</h3><p class="lead" id="mpt">'+esc(where.name)+'…</p><div class="meter"><i id="mbar"></i></div><button id="mstop" class="row dng">Cancel</button>');
     pp.querySelector('#mstop').onclick=()=>{if(DLRUN)DLRUN.stop=true;mapsSheet();};
-    try{const m=await downloadMap(zip,r,(d,n,b)=>{const t=document.getElementById('mpt'),bar=document.getElementById('mbar');if(t)t.textContent='Downloading… '+Math.round(d/n*100)+'% ('+mb(b)+')';if(bar)bar.style.width=(d/n*100)+'%';});
+    try{const m=await downloadMap(where,r,(d,n,b)=>{const t=document.getElementById('mpt'),bar=document.getElementById('mbar');if(t)t.textContent='Downloading… '+Math.round(d/n*100)+'% ('+mb(b)+')';if(bar)bar.style.width=(d/n*100)+'%';});
       if(!m)return;MAPS.push(m);mergeMap(m.data,m);noMapHint();follow=false;if(z<11.5)z=11.5;setCenter(m.la,m.lo);draw();chime('join');
       const dn=openPop('<h3>Map saved</h3><p class="lead"><b>'+esc(m.name)+'</b>, '+m.mi+' miles around.</p><button id="mok" class="pri">Show it</button>');
       dn.querySelector('#mok').onclick=()=>{dn.style.display='none';document.body.classList.remove('popopen');draw();};}
-    catch(e){openPop('<h3>Could not download</h3><p class="lead">'+(e.message==='zip'?'That zip code was not found. Check it and try again.':'The internet connection dropped. Connect to Wi-Fi and try again.')+'</p><button id="mretry" class="pri">Try again</button>').querySelector('#mretry').onclick=addMapSheet;}};}
+    catch(e){openPop('<h3>Could not download</h3><p class="lead">'+(e.message==='zip'?'That place was not found. Check the spelling and try again.':'The internet connection dropped. Connect to Wi-Fi and try again.')+'</p><button id="mretry" class="pri">Try again</button>').querySelector('#mretry').onclick=addMapSheet;}};}
 async function getSocal(){if(!navigator.onLine){openPop('<h3>No internet right now</h3><p class="lead">Connect to Wi-Fi or cell data, then try again.</p>');return;}
   const pp=openPop('<h3>Downloading map</h3><p class="lead" id="scpt">Temecula and Southern California…</p><div class="meter"><i id="scbar"></i></div>');
   try{const r=await fetch('socal.js?c='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const tot=12200000;const rd=r.body.getReader();const parts=[];let got=0;
@@ -1103,7 +1123,7 @@ async function deleteSat(id){const a=SAREAS.find(q=>q.id===id);if(!a)return;cons
   await SDB.delArea(id);SAREAS=SAREAS.filter(q=>q.id!==id);SMEM.clear();draw();}
 function satArea(mi,la){const n=satTiles(la||33.5,-117,mi).length;return n;}
 function satSheet(){const pop=openPop('<h3>Save satellite photos</h3>'+
-   '<label class="mlab" for="szip">Zip code</label><input id="szip" class="minp" inputmode="numeric" maxlength="5" placeholder="92592">'+
+   '<label class="mlab" for="szip">City or zip code</label><input id="szip" class="minp" placeholder="Big Bear or 92592" autocomplete="off" autocapitalize="words">'+
    '<button id="shere" class="row nav"><span class="rt"><b>Or use the middle of the map</b></span></button>'+
    '<label class="mlab">How far around it</label><div class="seg" id="srad"><button data-r="3">3 mi</button><button data-r="5" class="on">5 mi</button><button data-r="10">10 mi</button><button data-r="15">15 mi</button></div>'+
    '<p class="lead" id="sest"></p><button id="sgo" class="pri">Save photos</button><p class="lead" id="smsg"></p>');
@@ -1112,9 +1132,9 @@ function satSheet(){const pop=openPop('<h3>Save satellite photos</h3>'+
   const zi=pop.querySelector('#szip');zi.oninput=()=>{useHere=false;pop.querySelector('#shere').classList.remove('on');};
   pop.querySelector('#shere').onclick=()=>{useHere=true;zi.value='';pop.querySelector('#shere').classList.add('on');pop.querySelector('#smsg').textContent='Using the middle of the map.';};
   pop.querySelector('#sgo').onclick=async()=>{const msg=pop.querySelector('#smsg');const zip=zi.value.trim();
-    if(!useHere&&!/^\d{5}$/.test(zip)){msg.textContent='Type a 5-digit zip code, or tap "use the middle of the map".';return;}
+    if(!useHere&&zip.trim().length<2){msg.textContent='Type a city or zip code, or tap "use the middle of the map".';return;}
     if(!navigator.onLine){msg.textContent='No internet right now. Connect to Wi-Fi or cell data, then try again.';return;}
-    let where;if(useHere){const c=centerLL();where={la:c[0],lo:c[1],name:'Map area '+c[0].toFixed(3)+', '+c[1].toFixed(3)};}else{where=await zipLookup(zip);if(!where){msg.textContent='That zip code was not found.';return;}where.name=zip+' · '+where.name;}
+    let where;if(useHere){const c=centerLL();where={la:c[0],lo:c[1],name:'Map area '+c[0].toFixed(3)+', '+c[1].toFixed(3)};}else{where=await pickPlace(zip,msg);if(!where)return;if(/^\d{5}$/.test(zip))where.name=zip+' · '+where.name;}
     const pp=openPop('<h3>Saving photos</h3><p class="lead" id="spt">Starting…</p><div class="meter"><i id="sbar"></i></div><button id="sstop" class="row dng">Cancel</button>');
     pp.querySelector('#sstop').onclick=()=>{if(SRUN)SRUN.stop=true;mapsSheet();};
     try{const a=await saveSat(where.name,where.la,where.lo,r,(d,n,b)=>{const t=document.getElementById('spt'),bar=document.getElementById('sbar');if(t)t.textContent='Saving… '+Math.round(d/n*100)+'% ('+mb(b)+')';if(bar)bar.style.width=(d/n*100)+'%';});
@@ -3547,6 +3567,7 @@ window.__RT.hwnear=async function(la,lo,m){if(!RG){if(!(await loadGraphCache()))
 window.__RT.build=buildGraphAsync;window.__RT.key=graphKey;
 window.__RT.load=loadGraphCache;
 window.__RT.view=()=>{const R=ROUTE;const px=(la,lo)=>[Math.round(lon2x(lo,z)-(cxp-W/2)),Math.round(lat2y(la,z)-(cyp-H/2))];return {z:+z.toFixed(2),W,H,dest:R&&px(R.dest.la,R.dest.lo),me:ME&&px(ME.la,ME.lo),guideH:(document.getElementById('guide')||{}).offsetHeight,hits:(window._hits||[]).length,pinHits:(window._hits||[]).filter(h=>h[2].pin).length};};
+window.__RT.don=()=>JSON.stringify(DON);
 // ---------- pins: long-press the map to drop one, tap it for Directions / Remove ----------
 let MYPINS=[];try{MYPINS=JSON.parse(localStorage.getItem('mypins')||'[]')}catch(e){}
 function saveMyPins(){try{localStorage.setItem('mypins',JSON.stringify(MYPINS))}catch(e){}}
@@ -3568,7 +3589,7 @@ function pinPopup(p){const pop=document.getElementById('pop');sel=null;pop.datas
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(Math.hypot(e.offsetX-sx,e.offsetY-sy)>10){clearTimeout(t);t=null;}},true);
  const end=e=>{if(e.pointerId===pid){clearTimeout(t);t=null;pid=null;}};cv.addEventListener('pointerup',end,true);cv.addEventListener('pointercancel',end,true);}
 
-const APPV=90;
+const APPV=91;
 {const ubar=document.getElementById('updbar');
  async function chk(){if(!navigator.onLine)return;try{const r=await fetch('version.json?c='+Date.now(),{cache:'no-store'});const j=await r.json();if(+j.v>APPV){ubar.style.display='block';}}catch(e){}}
  ubar.onclick=async()=>{ubar.textContent='⬇️ Updating… keep the app open';
