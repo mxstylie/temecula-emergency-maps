@@ -49,7 +49,7 @@
 </head>
 <body>
 <header>
-  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.36</span></h1>
+  <h1>T-Lora Pager Emulator &mdash; FamilyChat firmware <span style="color:#ffb300;font-weight:400">v0.37</span></h1>
   <span class="hint">Click a pager to give it your keyboard. Type to text, <b>Backspace</b> deletes, <b>&uarr;/&darr;</b> or mouse-wheel over the knob = turn, <b>Tab</b> or click the knob = knob press (send / choose); <b>Enter</b> = next tab.</span>
 </header>
 <main>
@@ -72,6 +72,7 @@
       <input type="range" id="battB" min="0" max="100" value="47">
       <input type="range" id="battC" min="0" max="100" value="64">
     </div>
+    <div class="row"><button class="btn" id="usbA">A: USB out</button><button class="btn" id="usbB">B: USB out</button><button class="btn" id="usbC">C: USB out</button></div>
     <label>Clock</label>
     <div class="row"><button class="btn" id="fastTime">Jump time +10 min</button><button class="btn" id="resetAll">Factory reset all (test setup)</button></div>
     <label>Other pagers (Tobi, Mom) run in the background and keep sending</label>
@@ -182,7 +183,7 @@ class Pager {
     this.members = []; this.msgs = []; this.chatScroll = 0; this.familySel = 0; this.meSel = 0; if (clearSaved) { try { localStorage.removeItem('fc_msgs_' + this.id.toString(16)); } catch (e) {} }
     this.setupField = 0; this.inputBuf = ""; this.setupName = ""; this.setupCode = "";
     this.statusText = ""; this.statusUntil = 0; this.brightness = 14; this.dimmed = false;
-    this.lastInputMs = nowMs(); this.txCount = 0; this.rxCount = 0; this.lastBeaconMs = 0; this.nextMsgId = 1;
+    this.lastInputMs = nowMs(); this.txCount = 0; this.rxCount = 0; this.lastBeaconMs = 0; this.nextMsgId = 1 + Math.floor(Math.random() * 0xFFFFF000);   // random start so a restart never collides with ids others already saw
     this.symbol = false; this.caps = false; this.setupEditing = false; this.bigText = false; this.seen = []; this.relayCount = 0; this.quickOpen = false; this.quickSel = 0; this.soundOn = true; this.setOpen = false; this.setSel = 0; this.zoomIdx = -1; this.layers = LAYER_DEFAULT.slice(); this.layerOpen = false; this.layerSel = 0; this.famMenuOpen = false; this.famMenuSel = 0; this.followAsk = null; this.lastFollowBeaconMs = 0; this.layers = LAYER_DEFAULT.slice(); this.layerOpen = false; this.layerSel = 0; this.famMenuOpen = false; this.famMenuSel = 0; this.followAsk = null; this.lastFollowBeaconMs = 0; this.offIdx = 1; this.screenOff = false; this.dirty = true;
   }
   // ---- helpers ----
@@ -421,7 +422,16 @@ class Pager {
     }
   }
   // ---- loop ----
+  battTempC() { return Math.round(24 + (this.world.usb ? 7 : 0) + (this.world.batt < 15 ? 2 : 0)); }
+  batteryLoop() {
+    if (this.lastBattCheck !== undefined && nowMs() - this.lastBattCheck < 30000) return; this.lastBattCheck = nowMs();
+    const b = this.world.batt;
+    if (this.world.usb || b > 30) { if (b > 30) { this.lowWarned20 = false; this.lowWarned10 = false; } return; }
+    if (b <= 10 && !this.lowWarned10) { this.lowWarned10 = this.lowWarned20 = true; if (!this.setupRequired) this.sendText(`My battery is almost dead (${b}%)`, false); this.setStatus("Battery almost dead - charge now", 6000); this.vibrate(1); }
+    else if (b <= 20 && !this.lowWarned20) { this.lowWarned20 = true; if (!this.setupRequired) this.sendText(`My battery is low (${b}%)`, false); this.setStatus("Battery low", 5000); this.vibrate(1); }
+  }
   tick() {
+    this.batteryLoop();
     if (!this.setupRequired && !this.hidden && this.members.some(m => m.theyFollowMe) && nowMs() - this.lastFollowBeaconMs > FOLLOW_INTERVAL_MS) { this.lastFollowBeaconMs = nowMs(); if (this.myPosition()) this.queue(this.fillCommon(MT_POS), null); }
     if (!this.setupRequired && !this.hidden && nowMs() - this.lastBeaconMs > BEACON_INTERVAL_MS) { if (this.myPosition()) this.sendPosition(false); else this.lastBeaconMs = nowMs() - BEACON_INTERVAL_MS + 30000; }
     if (!this.dimmed && nowMs() - this.lastInputMs > DIM_AFTER_MS) { this.dimmed = true; this.dirty = true; }
@@ -449,7 +459,7 @@ class Pager {
     const gps = p ? `GPS` : "no GPS";
     let clock = "";
     if (p) { const d = new Date(Date.now() + virtualOffsetMs); let hh = d.getHours(); const ap = hh < 12 ? 'am' : 'pm'; hh = hh % 12 || 12; clock = `${hh}:${String(d.getMinutes()).padStart(2,'0')}${ap}  `; }
-    const right = `${clock}${this.hidden ? 'hidden' : gps}  ${this.world.batt}%`;
+    const right = `${clock}${this.hidden ? 'hidden' : gps}  ${this.world.usb ? (this.world.batt < 100 ? '\u26A1 ' : 'USB ') : ''}${this.world.batt}%`;
     h += `<div class="abs" style="right:8px;top:7px;font-size:14px;color:${C.DIM}">${escapeHtml(right)}</div>`;
     return h;
   }
@@ -696,7 +706,8 @@ class Pager {
     };
     f("Name", name, 48, editing && this.setupField === 0);
     f("Family password", code, 104, editing && this.setupField === 1);
-    h += this.txt("FamilyChat v0.36", 10, C.DIM, 390, 206, 0);
+    if (!editing) h += this.txt(`Battery ${this.world.batt}%  ·  ${this.world.usb ? (this.world.batt < 100 ? 'charging' : 'on USB') : 'on battery'}  ·  ${this.battTempC()}°C`, 14, C.DIM, 24, 168, 0);
+    h += this.txt("FamilyChat v0.37", 10, C.DIM, 390, 206, 0);
     return h + this.status();
   }
 }
@@ -918,6 +929,7 @@ rangeEl.oninput = updRange; updRange();
 document.getElementById('gpsA').onclick = e => { A.world.gpsOn = !A.world.gpsOn; e.target.textContent = `Pager A: fix ${A.world.gpsOn ? 'ON' : 'OFF'}`; A.dirty = true; };
 document.getElementById('gpsB').onclick = e => { B.world.gpsOn = !B.world.gpsOn; e.target.textContent = `Pager B: fix ${B.world.gpsOn ? 'ON' : 'OFF'}`; B.dirty = true; };
 document.getElementById('battA').oninput = e => { A.world.batt = +e.target.value; A.dirty = true; };
+[['usbA', A, 'A'], ['usbB', B, 'B'], ['usbC', P3, 'C']].forEach(([id, p, n]) => { document.getElementById(id).onclick = e => { p.world.usb = !p.world.usb; e.target.textContent = `${n}: USB ${p.world.usb ? 'in' : 'out'}`; p.dirty = true; }; });
 document.getElementById('battB').oninput = e => { B.world.batt = +e.target.value; B.dirty = true; };
 document.getElementById('gpsC').onclick = e => { P3.world.gpsOn = !P3.world.gpsOn; e.target.textContent = `Pager C: fix ${P3.world.gpsOn ? 'ON' : 'OFF'}`; P3.dirty = true; };
 document.getElementById('battC').oninput = e => { P3.world.batt = +e.target.value; P3.dirty = true; };
